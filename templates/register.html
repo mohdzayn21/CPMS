@@ -1,0 +1,301 @@
+{% extends "base.html" %}
+
+{% block title %}Register - CPMS{% endblock %}
+
+{% block fullpage_content %}
+<style>
+    .auth-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #2E2E2E 0%, #4A4A4A 100%);
+        padding: 20px;
+    }
+    
+    .auth-box {
+        background: white;
+        border-radius: 16px;
+        padding: 48px;
+        width: 100%;
+        max-width: 520px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    
+    .auth-header {
+        text-align: center;
+        margin-bottom: 32px;
+    }
+    
+    .auth-header h1 {
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: var(--text-primary);
+    }
+    
+    .auth-header p {
+        color: var(--text-secondary);
+        font-size: 14px;
+    }
+    
+    .role-selector {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+    
+    .role-option {
+        position: relative;
+    }
+    
+    .role-option input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+    }
+    
+    .role-option label {
+        display: block;
+        padding: 16px 12px;
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-weight: 500;
+        font-size: 14px;
+    }
+    
+    .role-option input[type="radio"]:checked + label {
+        border-color: var(--primary);
+        background: var(--primary);
+        color: white;
+    }
+    
+    .conditional-field {
+        display: none;
+    }
+
+    .email-status {
+        display: none;
+        font-size: 13px;
+        margin-top: 6px;
+        padding: 6px 10px;
+        border-radius: 6px;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .email-status.checking {
+        display: flex;
+        background: #E3F2FD;
+        color: #1565C0;
+    }
+
+    .email-status.available {
+        display: flex;
+        background: #D4EDDA;
+        color: #155724;
+    }
+
+    .email-status.taken {
+        display: flex;
+        background: #F8D7DA;
+        color: #721C24;
+    }
+
+    .email-input-wrapper {
+        position: relative;
+    }
+
+    .email-validation-icon {
+        position: absolute;
+        right: 12px;
+        top: 38px;
+        font-size: 16px;
+        display: none;
+    }
+
+    .email-validation-icon.show {
+        display: block;
+    }
+
+</style>
+
+<div class="auth-container">
+    <div class="auth-box">
+        <div class="auth-header">
+            <h1>🎓 Create Account</h1>
+            <p>Join our placement management system</p>
+        </div>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <form method="POST" action="{{ url_for('register') }}" id="registerForm">
+            <div class="form-group">
+                <label>Select Role</label>
+                <div class="role-selector">
+                    <div class="role-option">
+                        <input type="radio" name="role" value="student" id="role-student" required checked>
+                        <label for="role-student">👨‍🎓 Student</label>
+                    </div>
+                    <div class="role-option">
+                        <input type="radio" name="role" value="company" id="role-company">
+                        <label for="role-company">🏢 Company</label>
+                    </div>
+                    <div class="role-option">
+                        <input type="radio" name="role" value="admin" id="role-admin">
+                        <label for="role-admin">⚙️ Admin</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group conditional-field" id="student-field">
+                <label for="full_name">Full Name</label>
+                <input type="text" id="full_name" name="full_name" class="form-control">
+            </div>
+            
+            <div class="form-group conditional-field" id="company-field">
+                <label for="company_name">Company Name</label>
+                <input type="text" id="company_name" name="company_name" class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <div class="email-input-wrapper">
+                    <input type="email" id="email" name="email" class="form-control" placeholder="your@email.com" required>
+                    <span class="email-validation-icon" id="emailValidationIcon"></span>
+                </div>
+                <div class="email-status" id="emailStatus"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" class="form-control" required minlength="6">
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 16px; margin-top: 8px;">
+                Create Account
+            </button>
+        </form>
+        
+        <p style="text-align: center; margin-top: 24px; color: var(--text-secondary); font-size: 14px;">
+            Already have an account? <a href="{{ url_for('login') }}" style="color: var(--primary); font-weight: 600;">Sign in</a>
+        </p>
+    </div>
+</div>
+
+<script>
+const emailInput = document.getElementById('email');
+const emailStatus = document.getElementById('emailStatus');
+const emailValidationIcon = document.getElementById('emailValidationIcon');
+const registerForm = document.getElementById('registerForm');
+const submitButton = registerForm.querySelector('button[type="submit"]');
+let emailCheckTimeout;
+let isEmailValid = false;
+
+// Real-time email validation
+emailInput.addEventListener('input', function() {
+    const email = this.value.trim();
+    
+    clearTimeout(emailCheckTimeout);
+    emailValidationIcon.classList.remove('show');
+    
+    if (!email) {
+        emailStatus.classList.remove('checking', 'available', 'taken');
+        emailStatus.style.display = 'none';
+        isEmailValid = false;
+        return;
+    }
+    
+    // Show checking status
+    emailStatus.className = 'email-status checking';
+    emailStatus.innerHTML = '⏳ Checking availability...';
+    isEmailValid = false;
+    
+    // Debounce the API call
+    emailCheckTimeout = setTimeout(() => {
+        fetch('{{ url_for("check_email") }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: 'email=' + encodeURIComponent(email)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (!data.exists) {
+                emailStatus.className = 'email-status available';
+                emailStatus.innerHTML = '✓ Email available';
+                emailValidationIcon.textContent = '✓';
+                emailValidationIcon.style.color = '#27AE60';
+                emailValidationIcon.classList.add('show');
+                isEmailValid = true;
+            } else {
+                emailStatus.className = 'email-status taken';
+                emailStatus.innerHTML = '✗ Email already registered';
+                emailValidationIcon.textContent = '✗';
+                emailValidationIcon.style.color = '#E74C3C';
+                emailValidationIcon.classList.add('show');
+                isEmailValid = false;
+            }
+            updateSubmitButton();
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            emailStatus.className = 'email-status';
+            emailStatus.style.display = 'none';
+        });
+    }, 500);
+});
+
+// Update submit button state
+function updateSubmitButton() {
+    if (isEmailValid && emailInput.value.trim() && document.getElementById('password').value) {
+        submitButton.disabled = false;
+        submitButton.style.opacity = '1';
+        submitButton.style.cursor = 'pointer';
+    } else {
+        submitButton.disabled = !isEmailValid;
+        if (!isEmailValid && emailInput.value.trim()) {
+            submitButton.style.opacity = '0.6';
+            submitButton.style.cursor = 'not-allowed';
+        }
+    }
+}
+
+// Initial setup - email checking on form submit
+registerForm.addEventListener('submit', function(e) {
+    if (!isEmailValid && emailInput.value.trim()) {
+        e.preventDefault();
+        emailStatus.className = 'email-status taken';
+        emailStatus.innerHTML = '✗ Please use a different email';
+        return false;
+    }
+});
+
+document.querySelectorAll('input[name="role"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        document.querySelectorAll('.conditional-field').forEach(field => {
+            field.style.display = 'none';
+        });
+        
+        if (this.value === 'student') {
+            document.getElementById('student-field').style.display = 'block';
+        } else if (this.value === 'company') {
+            document.getElementById('company-field').style.display = 'block';
+        }
+    });
+});
+
+// Trigger on load
+document.querySelector('input[name="role"]:checked').dispatchEvent(new Event('change'));
+</script>
+{% endblock %}

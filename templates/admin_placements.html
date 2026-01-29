@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}Placement Management - CPMS{% endblock %}
+{% block page_title %}Placement Management{% endblock %}
+
+{% block sidebar %}
+<li><a href="{{ url_for('admin_dashboard') }}">
+    <span class="nav-icon">📊</span>
+    <span class="nav-text">Dashboard</span>
+    <span class="nav-tooltip">Dashboard</span>
+</a></li>
+<li><a href="{{ url_for('admin_users') }}">
+    <span class="nav-icon">👥</span>
+    <span class="nav-text">All Users</span>
+    <span class="nav-tooltip">All Users</span>
+</a></li>
+<li><a href="{{ url_for('admin_students') }}">
+    <span class="nav-icon">👨‍🎓</span>
+    <span class="nav-text">Students</span>
+    <span class="nav-tooltip">Students</span>
+</a></li>
+<li><a href="{{ url_for('admin_companies') }}">
+    <span class="nav-icon">🏢</span>
+    <span class="nav-text">Companies</span>
+    <span class="nav-tooltip">Companies</span>
+</a></li>
+<li><a href="{{ url_for('admin_jobs') }}">
+    <span class="nav-icon">💼</span>
+    <span class="nav-text">Job Management</span>
+    <span class="nav-tooltip">Job Management</span>
+</a></li>
+<li><a href="{{ url_for('admin_placements') }}" class="active">
+    <span class="nav-icon">🎯</span>
+    <span class="nav-text">Placements</span>
+    <span class="nav-tooltip">Placements</span>
+</a></li>
+<li><a href="{{ url_for('admin_reports') }}">
+    <span class="nav-icon">📈</span>
+    <span class="nav-text">Reports</span>
+    <span class="nav-tooltip">Reports</span>
+</a></li>
+<li><a href="{{ url_for('admin_approvals') }}">
+    <span class="nav-icon">✅</span>
+    <span class="nav-text">Approvals</span>
+    <span class="nav-tooltip">Approvals</span>
+</a></li>
+{% endblock %}
+
+{% block content %}
+<!-- Successful Placements -->
+<div class="card">
+    <div class="card-header">
+        <h3>Successful Placements</h3>
+        <p>Students who have been selected for positions</p>
+    </div>
+
+    {% if placements %}
+    <div style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th>Degree</th>
+                    <th>CGPA</th>
+                    <th>Job Title</th>
+                    <th>Company</th>
+                    <th>Status</th>
+                    <th>Placement Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for placement in placements %}
+                <tr>
+                    <td><strong>{{ placement[0] }}</strong></td>
+                    <td>{{ placement[1] }} {{ placement[2] }}</td>
+                    <td>{{ placement[3] or 'N/A' }}</td>
+                    <td>{{ placement[4] }}</td>
+                    <td>{{ placement[5] }}</td>
+                    <td>
+                        <span class="badge {% if placement[6] == 'selected' %}badge-success{% else %}badge-warning{% endif %}">
+                            {{ placement[6].title() }}
+                        </span>
+                    </td>
+                    <td>{% if placement[7] is string %}{{ placement[7] }}{% elif placement[7] is not none %}{{ placement[7].strftime('%b %d, %Y') }}{% else %}N/A{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 40px;">
+        <p style="color: var(--text-secondary); font-size: 18px;">No placements yet</p>
+        <p style="color: var(--text-secondary);">Successful placements will appear here</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Unplaced Students -->
+<div class="card" style="margin-top: 24px;">
+    <div class="card-header">
+        <h3>Unplaced Students</h3>
+        <p>Students who haven't been selected for any positions yet</p>
+    </div>
+
+    {% if unplaced_students %}
+    <div style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th>Degree</th>
+                    <th>CGPA</th>
+                    <th>Applications</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in unplaced_students %}
+                <tr>
+                    <td><strong>{{ student[1] }}</strong></td>
+                    <td>{{ student[2] }} {{ student[3] }}</td>
+                    <td>{{ student[4] or 'N/A' }}</td>
+                    <td>{{ student[5] }} applications</td>
+                    <td>
+                        <a href="{{ url_for('admin_view_student', profile_id=student[0]) }}" class="btn btn-sm btn-primary">View Profile</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 40px;">
+        <p style="color: var(--text-secondary); font-size: 18px;">All students placed!</p>
+        <p style="color: var(--text-secondary);">No unplaced students remaining</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.data-table th,
+.data-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+.data-table th {
+    background: var(--background-secondary);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.data-table tr:hover {
+    background: var(--background-secondary);
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.badge-success { background: #28a745; color: white; }
+.badge-warning { background: #ffc107; color: black; }
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 12px;
+    border-radius: 6px;
+}
+</style>
+{% endblock %}

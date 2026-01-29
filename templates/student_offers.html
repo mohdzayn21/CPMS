@@ -1,0 +1,576 @@
+{% extends "base.html" %}
+
+{% block title %}Job Offers - CPMS{% endblock %}
+{% block page_title %}My Job Offers{% endblock %}
+
+{% block sidebar %}
+<li><a href="{{ url_for('student_dashboard') }}">
+    <span class="nav-icon">📊</span>
+    <span class="nav-text">Dashboard</span>
+    <span class="nav-tooltip">Dashboard</span>
+</a></li>
+<li><a href="{{ url_for('student_profile') }}">
+    <span class="nav-icon">👤</span>
+    <span class="nav-text">My Profile</span>
+    <span class="nav-tooltip">My Profile</span>
+</a></li>
+<li><a href="{{ url_for('student_resume') }}">
+    <span class="nav-icon">📄</span>
+    <span class="nav-text">AI Resume</span>
+    <span class="nav-tooltip">AI Resume</span>
+</a></li>
+<li><a href="{{ url_for('student_jobs') }}">
+    <span class="nav-icon">💼</span>
+    <span class="nav-text">Recommended Jobs</span>
+    <span class="nav-tooltip">Recommended Jobs</span>
+</a></li>
+<li><a href="{{ url_for('student_applications') }}">
+    <span class="nav-icon">📝</span>
+    <span class="nav-text">My Applications</span>
+    <span class="nav-tooltip">My Applications</span>
+</a></li>
+<li><a href="{{ url_for('student_offers') }}" class="active">
+    <span class="nav-icon">🎁</span>
+    <span class="nav-text">Offers</span>
+    <span class="nav-tooltip">Offers</span>
+</a></li>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3>🎁 Your Job Offers</h3>
+        <p>Review and respond to job offers from companies</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }}">{{ message }}</div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    {% if offers %}
+    <!-- Offers Grid -->
+    <div style="display: grid; gap: 24px; margin-top: 24px;">
+        {% for offer in offers %}
+        <div class="offer-card {% if offer[7] == 'pending' %}pending{% elif offer[7] == 'accepted' %}accepted{% else %}rejected{% endif %}">
+            <!-- Header -->
+            <div class="offer-header">
+                <div class="company-info">
+                    <div class="company-icon">{{ offer[10][0].upper() }}</div>
+                    <div>
+                        <h3 class="job-title">{{ offer[9] }}</h3>
+                        <p class="company-name">{{ offer[10] }}</p>
+                    </div>
+                </div>
+                <div class="status-badge">
+                    {% if offer[7] == 'pending' %}
+                    <span class="badge badge-warning">⏳ Pending Response</span>
+                    {% elif offer[7] == 'accepted' %}
+                    <span class="badge badge-success">✓ Accepted</span>
+                    {% elif offer[7] == 'rejected' %}
+                    <span class="badge badge-danger">✕ Rejected</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Details -->
+            <div class="offer-details">
+                <div class="details-grid">
+                    <!-- Offer Details -->
+                    <div class="detail-block detail-block-full">
+                        <h4>📋 Offer Details</h4>
+                        <div class="offer-details-container" id="details-{{ offer[0] }}">
+                            <p class="offer-details-text" id="text-{{ offer[0] }}">{{ offer[4] or 'No details provided' }}</p>
+                            {% if offer[4] and offer[4]|length > 200 %}
+                            <button class="btn-see-more" onclick="toggleDetails({{ offer[0] }})">See More ↓</button>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Offer Type -->
+                    {% if offer[5] %}
+                    <div class="detail-block">
+                        <h4>💼 Offer Type</h4>
+                        <p class="highlight">{{ offer[5]|string|title }}</p>
+                    </div>
+                    {% endif %}
+
+                    <!-- Salary -->
+                    {% if offer[6] and offer[6] != 0 %}
+                    <div class="detail-block">
+                        <h4>💰 Salary Offered</h4>
+                        <p class="salary">₹ {{ "{:,}".format(offer[6]|float|int) }}</p>
+                    </div>
+                    {% endif %}
+
+                    <!-- Date -->
+                    <div class="detail-block">
+                        <h4>📅 Offer Date</h4>
+                        <p>
+                            {% if offer[8] is string %}
+                                {{ offer[8] }}
+                            {% elif offer[8] is not none %}
+                                {{ offer[8].strftime('%b %d, %Y') }}
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            {% if offer[7] == 'pending' %}
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <a href="{{ url_for('view_offer', offer_id=offer[0]) }}" class="btn btn-primary btn-large" style="text-align: center; width: 100%;">
+                    👁 View Details
+                </a>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <form method="POST" action="{{ url_for('respond_offer', offer_id=offer[0], action='accept') }}" style="width: 100%;">
+                        <button type="submit" class="btn btn-success btn-large" style="width: 100%; text-align: center;">
+                            ✓ Accept
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ url_for('respond_offer', offer_id=offer[0], action='reject') }}" style="width: 100%;">
+                        <button type="submit" class="btn btn-danger btn-large" style="width: 100%; text-align: center;">
+                            ✕ Reject
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+                <a href="{{ url_for('view_offer', offer_id=offer[0]) }}" class="btn btn-primary btn-large" style="text-align: center; width: 100%;">
+                    👁 View Details
+                </a>
+            </div>
+            <div class="offer-actions-inactive">
+                <p>
+                    {% if offer[7] == 'accepted' %}
+                    ✓ You accepted this offer on {{ offer[8].strftime('%b %d, %Y') if offer[8] is not string else offer[8] }}
+                    {% else %}
+                    ✕ You rejected this offer on {{ offer[8].strftime('%b %d, %Y') if offer[8] is not string else offer[8] }}
+                    {% endif %}
+                </p>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Statistics -->
+    {% set pending = offers|selectattr('7', 'equalto', 'pending')|list|length %}
+    {% set accepted = offers|selectattr('7', 'equalto', 'accepted')|list|length %}
+    {% set rejected = offers|selectattr('7', 'equalto', 'rejected')|list|length %}
+    
+    {% if pending > 0 or accepted > 0 or rejected > 0 %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin-top: 32px;">
+        {% if pending > 0 %}
+        <div class="stat-mini">
+            <div class="stat-value">{{ pending }}</div>
+            <div class="stat-label">Pending</div>
+        </div>
+        {% endif %}
+        {% if accepted > 0 %}
+        <div class="stat-mini accepted">
+            <div class="stat-value">{{ accepted }}</div>
+            <div class="stat-label">Accepted</div>
+        </div>
+        {% endif %}
+        {% if rejected > 0 %}
+        <div class="stat-mini rejected">
+            <div class="stat-value">{{ rejected }}</div>
+            <div class="stat-label">Rejected</div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <!-- Empty State -->
+    <div class="empty-state">
+        <div class="empty-icon">🎁</div>
+        <h3>No Offers Yet</h3>
+        <p>Keep applying to jobs! Companies will send offers to candidates who match their requirements.</p>
+        <div style="margin-top: 24px;">
+            <a href="{{ url_for('student_jobs') }}" class="btn btn-primary">
+                Browse Recommended Jobs →
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+/* Offer Cards */
+.offer-card {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.offer-card:hover {
+    box-shadow: 0 12px 32px rgba(0,0,0,0.15);
+    border-color: var(--info);
+}
+
+.offer-card.pending {
+    border-left: 6px solid var(--warning);
+}
+
+.offer-card.accepted {
+    border-left: 6px solid var(--success);
+    background: #f8faf9;
+}
+
+.offer-card.rejected {
+    border-left: 6px solid var(--danger);
+    background: #faf8f8;
+    opacity: 0.8;
+}
+
+/* Header Section */
+.offer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 28px 28px 20px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, rgba(66, 165, 245, 0.05) 0%, transparent 100%);
+}
+
+.company-info {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex: 1;
+}
+
+.company-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--info) 0%, #1976D2 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.job-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.company-name {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.status-badge {
+    text-align: right;
+}
+
+/* Details Section */
+.offer-details {
+    padding: 28px;
+    flex: 1;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 24px;
+}
+
+.detail-block h4 {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    margin: 0 0 12px;
+    letter-spacing: 0.5px;
+}
+
+.detail-block p {
+    margin: 0;
+    font-size: 15px;
+    color: var(--text-primary);
+    line-height: 1.6;
+}
+
+.detail-block .highlight {
+    background: var(--background);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.detail-block .salary {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--success);
+}
+
+/* Actions Section */
+.offer-actions {
+    display: flex;
+    gap: 12px;
+    padding: 20px 28px 28px;
+    border-top: 1px solid var(--border);
+}
+
+.action-form {
+    flex: 1;
+}
+
+.btn-large {
+    width: 100%;
+    padding: 14px 20px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.btn-large .icon {
+    font-size: 18px;
+}
+
+.btn-success {
+    background: var(--success);
+    color: white;
+}
+
+.btn-success:hover {
+    background: #45a049;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(76, 175, 80, 0.3);
+}
+
+.btn-danger {
+    background: var(--danger);
+    color: white;
+}
+
+.btn-danger:hover {
+    background: #d32f2f;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(239, 83, 80, 0.3);
+}
+
+.offer-actions-inactive {
+    padding: 20px 28px;
+    border-top: 1px solid var(--border);
+    background: var(--background);
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* Badges */
+.badge {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.badge-warning {
+    background: #FFF3E0;
+    color: #E65100;
+}
+
+.badge-success {
+    background: #E8F5E9;
+    color: #2E7D32;
+}
+
+.badge-danger {
+    background: #FFEBEE;
+    color: #C62828;
+}
+
+/* Statistics */
+.stat-mini {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    transition: all 0.3s;
+}
+
+.stat-mini:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.stat-mini.accepted {
+    border-color: var(--success);
+    background: #f0fdf4;
+}
+
+.stat-mini.rejected {
+    border-color: var(--danger);
+    background: #fdf2f2;
+}
+
+.stat-value {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+/* See More / See Less */
+.detail-block-full {
+    grid-column: 1 / -1;
+}
+
+.offer-details-container {
+    position: relative;
+}
+
+.offer-details-text {
+    max-height: 120px;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    word-break: break-word;
+    transition: max-height 0.3s ease, -webkit-line-clamp 0.3s ease;
+}
+
+.offer-details-text.expanded {
+    max-height: none;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+}
+
+.btn-see-more {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 8px 16px;
+    background: var(--info);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-see-more:hover {
+    background: #1976D2;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 80px 40px;
+    color: var(--text-secondary);
+}
+
+.empty-icon {
+    font-size: 80px;
+    margin-bottom: 24px;
+}
+
+.empty-state h3 {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+}
+
+.empty-state p {
+    font-size: 15px;
+    margin-bottom: 24px;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .offer-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .status-badge {
+        text-align: left;
+        width: 100%;
+    }
+
+    .offer-actions {
+        flex-direction: column;
+    }
+
+    .details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .company-icon {
+        width: 56px;
+        height: 56px;
+        font-size: 20px;
+    }
+
+    .job-title {
+        font-size: 18px;
+    }
+}
+</style>
+
+<script>
+function toggleDetails(offerId) {
+    const textElement = document.getElementById(`text-${offerId}`);
+    const button = document.querySelector(`#details-${offerId} .btn-see-more`);
+    
+    if (textElement.classList.contains('expanded')) {
+        textElement.classList.remove('expanded');
+        button.textContent = 'See More ↓';
+    } else {
+        textElement.classList.add('expanded');
+        button.textContent = 'See Less ↑';
+    }
+}
+</script>
+{% endblock %}

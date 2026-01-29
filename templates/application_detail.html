@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Application Details - CPMS{% endblock %}
+{% block page_title %}Application Details{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h3>Application Details</h3>
+            <p style="color: var(--text-secondary); margin-top: 4px;">Review candidate information and make decisions</p>
+        </div>
+        <div>
+            <span class="badge {% set app = application %}
+            {% if app[5] == 'selected' %}badge-success{% elif app[5] == 'shortlisted' %}badge-warning{% elif app[5] == 'rejected' %}badge-danger{% else %}badge-info{% endif %}">
+                {{ app[5].upper() }}
+            </span>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 20px;">
+        {% set a = application %}
+        
+        <!-- Candidate Information -->
+        <div style="border-right: 1px solid var(--border); padding-right: 24px;">
+            <h4 style="margin-bottom: 16px; font-size: 16px; font-weight: 600; color: var(--text-primary);">Candidate Information</h4>
+            
+            <div style="margin-bottom: 16px;">
+                <p style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 4px;">Name</p>
+                <p style="font-size: 16px; font-weight: 600; color: var(--text-primary);">{{ a[13] }}</p>
+            </div>
+
+            <div style="margin-bottom: 16px;">
+                <p style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 4px;">Email</p>
+                <p style="font-size: 14px;"><a href="mailto:{{ a[14] }}" style="color: var(--info); text-decoration: none;">{{ a[14] }}</a></p>
+            </div>
+
+            <div style="margin-bottom: 16px;">
+                <p style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 4px;">CGPA</p>
+                <p style="font-size: 16px; font-weight: 600; color: var(--text-primary);">{{ a[15] or 'N/A' }}</p>
+            </div>
+
+            <div style="margin-bottom: 16px;">
+                <p style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 4px;">Match Score</p>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <p style="font-size: 20px; font-weight: 700; color: var(--success);">{{ a[4] }}%</p>
+                    <div style="flex: 1; height: 8px; background: var(--border); border-radius: 8px; overflow: hidden;">
+                        <div style="height: 100%; background: var(--success); width: {{ a[4] }}%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 16px;">
+                <p style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 4px;">Applied Date</p>
+                <p style="font-size: 14px;">
+                    {% if a[6] is string %}
+                        {{ a[6] }}
+                    {% elif a[6] is not none %}
+                        {{ a[6].strftime('%b %d, %Y at %I:%M %p') }}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <!-- Job Information -->
+        <div style="padding-left: 24px;">
+            <h4 style="margin-bottom: 16px; font-size: 16px; font-weight: 600; color: var(--text-primary);">Job Information</h4>
+            
+            <div style="margin-bottom: 16px;">
+                <p style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 4px;">Position</p>
+                <p style="font-size: 16px; font-weight: 600; color: var(--text-primary);">{{ a[7] }}</p>
+            </div>
+
+            <div style="margin-bottom: 16px;">
+                <p style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 4px;">Location</p>
+                <p style="font-size: 14px;">{{ a[10] or 'Not specified' }}</p>
+            </div>
+
+            <div style="margin-bottom: 16px;">
+                <p style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 4px;">Salary Range</p>
+                <p style="font-size: 14px;">{{ a[11] or 'N/A' }} - {{ a[12] or 'N/A' }}</p>
+            </div>
+
+            <div style="margin-bottom: 16px;">
+                <p style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 4px;">Current Status</p>
+                <p style="font-size: 14px; font-weight: 500;">{{ a[5].title() }}</p>
+            </div>
+        </div>
+    </div>
+
+    <hr style="margin: 24px 0; border: none; border-top: 1px solid var(--border);">
+
+    <!-- Description and Skills -->
+    <div style="padding: 0 20px;">
+        <h4 style="margin-bottom: 16px; font-size: 16px; font-weight: 600; color: var(--text-primary);">Job Description</h4>
+        <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 24px;">{{ a[8] or 'No description provided' }}</p>
+
+        <h4 style="margin-bottom: 16px; font-size: 16px; font-weight: 600; color: var(--text-primary);">Required Skills</h4>
+        <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 24px;">{{ a[9] or 'Not specified' }}</p>
+
+        {% if a[16] %}
+        <h4 style="margin-bottom: 16px; font-size: 16px; font-weight: 600; color: var(--text-primary);">Resume</h4>
+        <p style="color: var(--text-secondary);">
+            <a href="{{ a[16] }}" target="_blank" class="btn btn-primary" style="display: inline-block; text-decoration: none;">
+                📄 View Resume
+            </a>
+        </p>
+        {% endif %}
+    </div>
+
+    <hr style="margin: 24px 0; border: none; border-top: 1px solid var(--border);">
+
+    <!-- Action Buttons -->
+    <div style="padding: 20px; display: flex; gap: 12px;">
+        <a href="{{ url_for('company_applications') }}" class="btn btn-secondary" style="text-decoration: none;">
+            ← Back to Applications
+        </a>
+    </div>
+</div>
+
+<style>
+.badge-danger {
+    background: #FFEBEE;
+    color: #C62828;
+}
+
+.badge-info {
+    background: #E3F2FD;
+    color: #1565C0;
+}
+
+hr {
+    border: none;
+    border-top: 1px solid var(--border);
+}
+</style>
+{% endblock %}

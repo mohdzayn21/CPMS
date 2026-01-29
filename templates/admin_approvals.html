@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Pending Approvals - CPMS{% endblock %}
+{% block page_title %}Pending Approvals{% endblock %}
+
+{% block sidebar %}
+<li><a href="{{ url_for('admin_dashboard') }}">
+    <span class="nav-icon">📊</span>
+    <span class="nav-text">Dashboard</span>
+    <span class="nav-tooltip">Dashboard</span>
+</a></li>
+<li><a href="{{ url_for('admin_users') }}">
+    <span class="nav-icon">👥</span>
+    <span class="nav-text">All Users</span>
+    <span class="nav-tooltip">All Users</span>
+</a></li>
+<li><a href="{{ url_for('admin_students') }}">
+    <span class="nav-icon">👨‍🎓</span>
+    <span class="nav-text">Students</span>
+    <span class="nav-tooltip">Students</span>
+</a></li>
+<li><a href="{{ url_for('admin_companies') }}">
+    <span class="nav-icon">🏢</span>
+    <span class="nav-text">Companies</span>
+    <span class="nav-tooltip">Companies</span>
+</a></li>
+<li><a href="{{ url_for('admin_jobs') }}">
+    <span class="nav-icon">💼</span>
+    <span class="nav-text">Job Management</span>
+    <span class="nav-tooltip">Job Management</span>
+</a></li>
+<li><a href="{{ url_for('admin_placements') }}">
+    <span class="nav-icon">🎯</span>
+    <span class="nav-text">Placements</span>
+    <span class="nav-tooltip">Placements</span>
+</a></li>
+<li><a href="{{ url_for('admin_reports') }}">
+    <span class="nav-icon">📈</span>
+    <span class="nav-text">Reports</span>
+    <span class="nav-tooltip">Reports</span>
+</a></li>
+<li><a href="{{ url_for('admin_approvals') }}" class="active">
+    <span class="nav-icon">✅</span>
+    <span class="nav-text">Approvals</span>
+    <span class="nav-tooltip">Approvals</span>
+</a></li>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3>Pending User Approvals</h3>
+        <p>Review and approve new user registrations</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }}">{{ message }}</div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    {% if pending_users %}
+    <div class="approval-grid">
+        {% for user in pending_users %}
+        <div class="approval-card">
+            <div class="approval-header">
+                <h4>{{ user[4] or user[1] }}</h4>
+                <span class="badge {% if user[2] == 'company' %}badge-info{% else %}badge-secondary{% endif %}">
+                    {{ user[2].title() }}
+                </span>
+            </div>
+            <div class="approval-details">
+                <p><strong>Email:</strong> {{ user[1] }}</p>
+                <p><strong>Role:</strong> {{ user[2].title() }}</p>
+                <p><strong>Registered:</strong> {{ user[3].strftime('%B %d, %Y at %I:%M %p') }}</p>
+                {% if user[5] %}
+                <p><strong>Info:</strong> {{ user[5] }}</p>
+                {% endif %}
+            </div>
+            <div class="approval-actions">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <form method="POST" action="{{ url_for('approve_user', user_id=user[0]) }}" style="width: 100%;">
+                        <button type="submit" class="btn btn-success" style="width: 100%; padding: 14px 18px; font-weight: 700;">
+                            ✓ Approve
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ url_for('reject_user', user_id=user[0]) }}" style="width: 100%;">
+                        <button type="submit" class="btn btn-danger" style="width: 100%; padding: 14px 18px; font-weight: 700;">
+                            ✕ Reject
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 40px;">
+        <p style="color: var(--text-secondary); font-size: 18px;">No pending approvals</p>
+        <p style="color: var(--text-secondary);">All user registrations have been processed</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.approval-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.approval-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    background: var(--background);
+}
+
+.approval-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.approval-header h4 {
+    margin: 0;
+    color: var(--text-primary);
+}
+
+.approval-details p {
+    margin: 8px 0;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.approval-actions {
+    margin-top: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.approval-actions .btn {
+    padding: 14px 18px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.badge-info { background: #17a2b8; color: white; }
+.badge-secondary { background: #6c757d; color: white; }
+
+.alert {
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+</style>
+{% endblock %}

@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}Company Management - CPMS{% endblock %}
+{% block page_title %}Company Management{% endblock %}
+
+{% block sidebar %}
+<li><a href="{{ url_for('admin_dashboard') }}">
+    <span class="nav-icon">📊</span>
+    <span class="nav-text">Dashboard</span>
+    <span class="nav-tooltip">Dashboard</span>
+</a></li>
+<li><a href="{{ url_for('admin_users') }}">
+    <span class="nav-icon">👥</span>
+    <span class="nav-text">All Users</span>
+    <span class="nav-tooltip">All Users</span>
+</a></li>
+<li><a href="{{ url_for('admin_students') }}">
+    <span class="nav-icon">👨‍🎓</span>
+    <span class="nav-text">Students</span>
+    <span class="nav-tooltip">Students</span>
+</a></li>
+<li><a href="{{ url_for('admin_companies') }}" class="active">
+    <span class="nav-icon">🏢</span>
+    <span class="nav-text">Companies</span>
+    <span class="nav-tooltip">Companies</span>
+</a></li>
+<li><a href="{{ url_for('admin_jobs') }}">
+    <span class="nav-icon">💼</span>
+    <span class="nav-text">Job Management</span>
+    <span class="nav-tooltip">Job Management</span>
+</a></li>
+<li><a href="{{ url_for('admin_placements') }}">
+    <span class="nav-icon">🎯</span>
+    <span class="nav-text">Placements</span>
+    <span class="nav-tooltip">Placements</span>
+</a></li>
+<li><a href="{{ url_for('admin_reports') }}">
+    <span class="nav-icon">📈</span>
+    <span class="nav-text">Reports</span>
+    <span class="nav-tooltip">Reports</span>
+</a></li>
+<li><a href="{{ url_for('admin_approvals') }}">
+    <span class="nav-icon">✅</span>
+    <span class="nav-text">Approvals</span>
+    <span class="nav-tooltip">Approvals</span>
+</a></li>
+{% endblock %}
+
+{% block content %}
+<!-- Header Section -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
+    <div>
+        <h1 style="font-size: 28px; font-weight: 700; margin-bottom: 8px;">Company Management</h1>
+        <p style="color: var(--text-secondary);">View and manage all registered companies</p>
+    </div>
+</div>
+
+{% if companies %}
+<div class="card">
+    <div style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Company Name</th>
+                    <th>Email</th>
+                    <th>Industry</th>
+                    <th>Website</th>
+                    <th>Job Postings</th>
+                    <th>Applications</th>
+                    <th>Offers Accepted</th>
+                    <th>Status</th>
+                    <th>Joined</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for company in companies %}
+                <tr>
+                    <td><strong>{{ company[5] }}</strong></td>
+                    <td>{{ company[1] }}</td>
+                    <td>{{ company[6] or 'N/A' }}</td>
+                    <td>
+                        {% if company[7] %}
+                            <a href="{{ company[7] }}" target="_blank" style="color: var(--primary); text-decoration: none;">
+                                Visit
+                            </a>
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                    <td><span style="background: #E3F2FD; color: #1565C0; padding: 4px 8px; border-radius: 6px; font-weight: 600;">{{ company[8] }}</span></td>
+                    <td><span style="background: #FFF3CD; color: #856404; padding: 4px 8px; border-radius: 6px; font-weight: 600;">{{ company[9] }}</span></td>
+                    <td><span style="background: #D4EDDA; color: #155724; padding: 4px 8px; border-radius: 6px; font-weight: 600;">{{ company[10] }}</span></td>
+                    <td>
+                        <span class="badge {% if company[3] %}badge-success{% else %}badge-warning{% endif %}">
+                            {{ 'Approved' if company[3] else 'Pending' }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if company[2] is string %}
+                            {{ company[2] }}
+                        {% elif company[2] is not none %}
+                            {{ company[2].strftime('%b %d, %Y') }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('admin_view_company', company_id=company[4]) }}" class="btn btn-sm btn-primary" style="text-decoration: none; padding: 6px 12px;">
+                            View
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="card" style="text-align: center; padding: 60px 20px;">
+    <div style="font-size: 48px; margin-bottom: 16px;">🏢</div>
+    <h4 style="color: var(--text-secondary);">No companies found</h4>
+    <p style="color: var(--text-secondary);">There are no registered companies yet</p>
+</div>
+{% endif %}
+
+<style>
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.data-table th,
+.data-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+.data-table th {
+    background: var(--background-secondary);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.data-table tr:hover {
+    background: var(--background-secondary);
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.badge-success {
+    background: #D4EDDA;
+    color: #155724;
+}
+
+.badge-warning {
+    background: #FFF3CD;
+    color: #856404;
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(52, 152, 219, 0.3);
+}
+</style>
+{% endblock %}

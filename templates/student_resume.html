@@ -1,0 +1,342 @@
+{% extends "base.html" %}
+
+{% block title %}AI Resume Generator - CPMS{% endblock %}
+{% block page_title %}AI Resume Generator{% endblock %}
+
+{% block sidebar %}
+<li><a href="{{ url_for('student_dashboard') }}">
+    <span class="nav-icon">📊</span>
+    <span class="nav-text">Dashboard</span>
+    <span class="nav-tooltip">Dashboard</span>
+</a></li>
+<li><a href="{{ url_for('student_profile') }}">
+    <span class="nav-icon">👤</span>
+    <span class="nav-text">My Profile</span>
+    <span class="nav-tooltip">My Profile</span>
+</a></li>
+<li><a href="{{ url_for('student_resume') }}" class="active">
+    <span class="nav-icon">📄</span>
+    <span class="nav-text">AI Resume</span>
+    <span class="nav-tooltip">AI Resume</span>
+</a></li>
+<li><a href="{{ url_for('student_jobs') }}">
+    <span class="nav-icon">💼</span>
+    <span class="nav-text">Recommended Jobs</span>
+    <span class="nav-tooltip">Recommended Jobs</span>
+</a></li>
+<li><a href="{{ url_for('student_applications') }}">
+    <span class="nav-icon">📝</span>
+    <span class="nav-text">My Applications</span>
+    <span class="nav-tooltip">My Applications</span>
+</a></li>
+<li><a href="{{ url_for('student_offers') }}">
+    <span class="nav-icon">🎁</span>
+    <span class="nav-text">Offers</span>
+    <span class="nav-tooltip">Offers</span>
+</a></li>
+{% endblock %}
+
+{% block content %}
+<!-- Header Section -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
+    <div>
+        <h1 style="font-size: 28px; font-weight: 700; margin-bottom: 8px;">🤖 AI-Generated Resume</h1>
+        <p style="color: var(--text-secondary);">Professional resume created using your profile data and NLP optimization</p>
+    </div>
+</div>
+
+{% if resume_text %}
+<div class="card">
+    <div style="padding: 24px; display: flex; flex-direction: column; gap: 12px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <a href="{{ url_for('download_resume_pdf') }}" class="btn btn-secondary" style="text-align: center; text-decoration: none; padding: 14px 18px; font-weight: 700;">
+                💾 Download PDF
+            </a>
+            <button onclick="copyToClipboard()" class="btn btn-secondary" style="padding: 14px 18px; font-weight: 700;">
+                📋 Copy Text
+            </button>
+        </div>
+
+        <div class="resume-preview" id="resume-content">
+            {% set txt = resume_text.replace('\r', '').strip() %}
+            {% set lines = txt.split('\n') %}
+            <div class="resume">
+                <div class="resume-header">
+                    <h2>{{ lines[0] }}</h2>
+                    <p class="resume-contact">{{ lines[1] if lines|length > 1 else '' }}</p>
+                </div>
+
+                {% set blocks = txt.split('\n\n') %}
+                {% for block in blocks[1:] %}
+                    {% set parts = block.split('\n', 1) %}
+                    {% if parts|length > 1 %}
+                        {% set title = parts[0].strip() %}
+                        <div class="resume-section">
+                            <h3>{{ title }}</h3>
+                            {% set body = parts[1].strip() %}
+                            {% if 'professional summary' in title|lower %}
+                                <p class="prof-summary">{{ body.replace('\n', '<br>')|safe }}</p>
+                            {% elif 'technical skill' in title|lower or 'technical' in title|lower %}
+                                {% set skills = body.replace('\r','').split(',') %}
+                                <div class="skills">
+                                    {% for s in skills %}
+                                        {% if s.strip() %}
+                                            <span class="skill-chip">{{ s.strip() }}</span>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            {% elif 'education' in title|lower %}
+                                <div class="education">
+                                    {% for line in body.split('\n') %}
+                                        <p>{{ line }}</p>
+                                    {% endfor %}
+                                </div>
+                            {% elif 'project' in title|lower %}
+                                {% set items = body.replace('\r','').split('\n') %}
+                                <div class="projects-content">
+                                    {% for it in items %}
+                                        {% if it.strip() %}
+                                            <p class="project-item">{{ it.strip() }}</p>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            {% elif 'intern' in title|lower or 'experience' in title|lower %}
+                                {% set items = body.replace('\r','').split('\n') %}
+                                <div class="experience-content">
+                                    {% for it in items %}
+                                        {% if it.strip() %}
+                                            <p class="experience-item">{{ it.strip() }}</p>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            {% elif 'certif' in title|lower %}
+                                {% set items = body.replace('\r','').split('\n') %}
+                                <div class="certification-content">
+                                    {% for it in items %}
+                                        {% if it.strip() %}
+                                            <p class="cert-item">{{ it.strip() }}</p>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            {% elif 'additional' in title|lower or 'skills' in title|lower %}
+                                {% set skills = body.replace('\r','').split(',') %}
+                                <div class="skills">
+                                    {% for s in skills %}
+                                        {% if s.strip() %}
+                                            <span class="skill-chip">{{ s.strip() }}</span>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <p>{{ body.replace('\n', '<br>')|safe }}</p>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        {% if block.strip() %}
+                            <p>{{ block.replace('\n', '<br>')|safe }}</p>
+                        {% endif %}
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="resume-text" id="resume-text" style="display: none;">
+            {{ resume_text }}
+        </div>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 40px;">
+        <p style="color: var(--text-secondary); font-size: 18px;">Unable to generate resume</p>
+        <p style="color: var(--text-secondary);">Please complete your profile with more details</p>
+        <a href="{{ url_for('student_profile') }}" class="btn btn-primary" style="margin-top: 16px;">
+            Complete Profile
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function printResume() {
+    const printWindow = window.open('', '_blank');
+    const resumeContent = document.getElementById('resume-content').innerHTML;
+    printWindow.document.write(`
+        <html>
+        <head>
+        <title>Resume</title>
+        <style>
+        body { font-family: 'Times New Roman', serif; margin: 20px; }
+        .resume { max-width: 800px; margin: 0 auto; }
+        .resume-header { text-align: center; border-bottom: 3px solid #2E2E2E; padding-bottom: 20px; margin-bottom: 30px; }
+        .resume-header h2 { font-size: 28px; color: #2E2E2E; margin: 0 0 8px 0; }
+        .resume-header p { color: #666; margin: 0; font-size: 16px; }
+        .resume-section { margin-bottom: 25px; }
+        .resume-section h3 { color: #2E2E2E; font-size: 18px; margin: 0 0 12px 0; padding-bottom: 5px; border-bottom: 1px solid #ddd; }
+        .resume-section p { margin: 8px 0; text-align: justify; }
+        .skill-chip { display: inline-block; background: #eef2ff; color: #1f2937; padding: 6px 10px; margin: 4px 6px 4px 0; border-radius: 20px; font-size: 13px; }
+        </style>
+        </head>
+        <body>
+        <div class="resume">${resumeContent}</div>
+        </body>
+        </html>
+    `);
+    printWindow.document.close();
+    printWindow.print();
+}
+
+function copyToClipboard() {
+    const text = document.getElementById('resume-text').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+        alert('Resume text copied to clipboard!');
+    }).catch(() => {
+        alert('Failed to copy to clipboard');
+    });
+}
+</script>
+
+<style>
+.resume-container {
+    margin-top: 20px;
+}
+
+.resume-actions {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.resume-actions a {
+    display: inline-flex;
+    align-items: center;
+}
+
+.resume-preview {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 30px;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    font-family: 'Times New Roman', serif;
+    line-height: 1.6;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+/* Resume Header */
+.resume-header {
+    text-align: center;
+    border-bottom: 3px solid #2E2E2E;
+    padding-bottom: 20px;
+    margin-bottom: 30px;
+}
+
+.resume-header h2 {
+    font-size: 28px;
+    color: #2E2E2E;
+    margin: 0 0 8px 0;
+    font-weight: bold;
+}
+
+.resume-header p {
+    color: #666;
+    margin: 0;
+    font-size: 16px;
+}
+
+/* Resume Sections */
+.resume-section {
+    margin-bottom: 25px;
+}
+
+.resume-section h3 {
+    color: #2E2E2E;
+    font-size: 18px;
+    margin: 0 0 12px 0;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #ddd;
+    font-weight: bold;
+}
+
+.resume-section p {
+    margin: 8px 0;
+    text-align: justify;
+}
+
+/* Professional Summary */
+.prof-summary { 
+    font-style: italic; 
+    color: #444; 
+}
+
+/* Skills */
+.skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.skill-chip {
+    display: inline-block;
+    background: #eef2ff;
+    color: #1f2937;
+    padding: 6px 10px;
+    margin: 4px 6px 4px 0;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+/* Projects, Experience, Certifications */
+.projects-content,
+.experience-content,
+.certification-content {
+    margin: 10px 0;
+}
+
+.project-item,
+.experience-item,
+.cert-item {
+    margin: 8px 0;
+    text-align: justify;
+    padding-left: 15px;
+}
+
+.project-item:before,
+.experience-item:before,
+.cert-item:before {
+    content: "•";
+    color: #2E2E2E;
+    font-weight: bold;
+    margin-right: 8px;
+    margin-left: -15px;
+}
+
+.education p {
+    margin: 8px 0;
+    text-align: justify;
+}
+
+@media print {
+    .resume-actions { display: none; }
+    .resume-preview {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+        font-size: 12px;
+    }
+    .resume-header {
+        border-bottom: 2px solid #000;
+    }
+}
+
+@media (max-width: 768px) {
+    .resume-preview {
+        padding: 20px;
+        font-size: 14px;
+    }
+    .resume-header h2 {
+        font-size: 24px;
+    }
+}
+</style>
+{% endblock %}

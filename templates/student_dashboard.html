@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard - CPMS{% endblock %}
+{% block page_title %}Student Dashboard{% endblock %}
+
+{% block sidebar %}
+<li><a href="{{ url_for('student_dashboard') }}" class="active">
+    <span class="nav-icon">📊</span>
+    <span class="nav-text">Dashboard</span>
+    <span class="nav-tooltip">Dashboard</span>
+</a></li>
+<li><a href="{{ url_for('student_profile') }}">
+    <span class="nav-icon">👤</span>
+    <span class="nav-text">My Profile</span>
+    <span class="nav-tooltip">My Profile</span>
+</a></li>
+<li><a href="{{ url_for('student_resume') }}">
+    <span class="nav-icon">📄</span>
+    <span class="nav-text">AI Resume</span>
+    <span class="nav-tooltip">AI Resume</span>
+</a></li>
+<li><a href="{{ url_for('student_jobs') }}">
+    <span class="nav-icon">💼</span>
+    <span class="nav-text">Recommended Jobs</span>
+    <span class="nav-tooltip">Recommended Jobs</span>
+</a></li>
+<li><a href="{{ url_for('student_applications') }}">
+    <span class="nav-icon">📝</span>
+    <span class="nav-text">My Applications</span>
+    <span class="nav-tooltip">My Applications</span>
+</a></li>
+<li><a href="{{ url_for('student_offers') }}">
+    <span class="nav-icon">🎁</span>
+    <span class="nav-text">Offers</span>
+    <span class="nav-tooltip">Offers</span>
+</a></li>
+{% endblock %}
+
+{% block content %}
+<!-- Stats Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="label">Profile Completion</div>
+        <div class="value">{{ profile.profile_completion }}%</div>
+        <div class="progress" style="margin-top: 12px;">
+            <div class="progress-bar" style="width: {{ profile.profile_completion }}%;"></div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="label">Applications Submitted</div>
+        <div class="value">{{ applications|length }}</div>
+        <div class="change">Track your progress</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">Job Matches</div>
+        <div class="value">{{ recommendations|length }}</div>
+        <div class="change">AI-powered recommendations</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">Pending Offers</div>
+        <div class="value">{{ offers|length }}</div>
+        <div class="change">Action required</div>
+    </div>
+</div>
+
+<!-- Profile & Resume Section -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+    <!-- Profile Card -->
+    <div class="card">
+        <div class="card-header">
+            <h3>Profile Overview</h3>
+        </div>
+        <div style="margin-bottom: 16px;">
+            <strong>Name:</strong> {{ profile.full_name }}<br>
+            <strong>Degree:</strong> {{ profile.degree or 'Not specified' }}<br>
+            <strong>Branch:</strong> {{ profile.branch or 'Not specified' }}<br>
+            <strong>CGPA:</strong> {{ profile.cgpa or 'N/A' }}
+        </div>
+        {% if profile.profile_completion < 100 %}
+        <div class="alert alert-warning" style="margin-bottom: 12px;">
+            Complete your profile to get better job matches!
+        </div>
+        {% endif %}
+        <a href="{{ url_for('student_profile') }}" class="btn btn-primary" style="width: 100%;">
+            Edit Profile
+        </a>
+    </div>
+
+    <!-- AI Resume Card -->
+    <div class="card">
+        <div class="card-header">
+            <h3>AI Resume Generator</h3>
+        </div>
+        <p style="color: var(--text-secondary); margin-bottom: 16px;">
+            Generate an ATS-friendly resume using AI based on your profile data. Our NLP engine creates professional, optimized resumes.
+        </p>
+        <a href="{{ url_for('student_resume') }}" class="btn btn-primary" style="width: 100%;">
+            Generate Resume with AI
+        </a>
+    </div>
+</div>
+
+<!-- Recommended Jobs -->
+<div class="card">
+    <div class="card-header">
+        <h3>🤖 AI-Recommended Jobs (Top Matches)</h3>
+    </div>
+    {% if recommendations %}
+    <div style="display: grid; gap: 16px;">
+        {% for rec in recommendations[:3] %}
+        <div style="border: 1px solid var(--border); border-radius: 12px; padding: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                <div>
+                    <h4 style="font-size: 16px; font-weight: 600; margin-bottom: 4px;">{{ rec[5] }}</h4>
+                    <p style="color: var(--text-secondary); font-size: 14px;">{{ rec[8] }}</p>
+                </div>
+                <div class="badge badge-success" style="font-size: 14px; padding: 6px 12px;">
+                    {{ "%.0f"|format(rec[3]) }}% Match
+                </div>
+            </div>
+            <p style="font-size: 14px; margin-bottom: 12px;">
+                <strong>Skills:</strong> {{ rec[6] or 'Not specified' }}
+            </p>
+            <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 16px;">
+                📍 {{ rec[7] or 'Location not specified' }}
+            </p>
+            <form method="POST" action="{{ url_for('apply_job', job_id=rec[2]) }}">
+                <button type="submit" class="btn btn-primary">Apply Now</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+    <a href="{{ url_for('student_jobs') }}" class="btn btn-secondary" style="width: 100%; margin-top: 16px;">
+        View All Recommendations
+    </a>
+    {% else %}
+    <div class="empty-state">
+        <h4>No recommendations yet</h4>
+        <p>Complete your profile to get AI-powered job recommendations</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Recent Applications -->
+<div class="card">
+    <div class="card-header">
+        <h3>Recent Applications</h3>
+    </div>
+    {% if applications %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Job Title</th>
+                <th>Company</th>
+                <th>Applied On</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in applications[:5] %}
+            <tr>
+                <td>{{ app[7] }}</td>
+                <td>{{ app[8] }}</td>
+                <td>
+                    {% if app[6] is string %}
+                        {{ app[6] }}
+                    {% elif app[6] is not none %}
+                        {{ app[6].strftime('%b %d, %Y') }}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
+                <td>
+                    {% if app[5] == 'applied' %}
+                    <span class="badge badge-info">Applied</span>
+                    {% elif app[5] == 'shortlisted' %}
+                    <span class="badge badge-warning">Shortlisted</span>
+                    {% elif app[5] == 'selected' %}
+                    <span class="badge badge-success">Selected</span>
+                    {% else %}
+                    <span class="badge badge-danger">{{ app[5]|title }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <a href="{{ url_for('student_applications') }}" class="btn btn-secondary" style="width: 100%; margin-top: 16px;">
+        View All Applications
+    </a>
+    {% else %}
+    <div class="empty-state">
+        <h4>No applications yet</h4>
+        <p>Start applying to recommended jobs to track your progress</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Pending Offers -->
+{% if offers %}
+<div class="card">
+    <div class="card-header">
+        <h3>⚡ Pending Offers - Action Required</h3>
+    </div>
+    <div style="display: grid; gap: 16px;">
+        {% for offer in offers %}
+        <div style="border: 2px solid var(--warning); border-radius: 12px; padding: 20px; background: #FFFBF5;">
+            <h4 style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">
+                {{ offer[8] }} - {{ offer[9] }}
+            </h4>
+            {% if offer[5] %}
+            <p style="margin-bottom: 4px;"><strong>Type:</strong> {{ offer[5]|string|title }}</p>
+            {% endif %}
+            <p style="margin-bottom: 12px;"><strong>Details:</strong> {{ offer[5] or 'No additional details' }}</p>
+            {% if offer[6] %}
+            <p style="margin-bottom: 12px;"><strong>Salary:</strong> ₹ {{ "{:,}".format(offer[6]|float|int) }}</p>
+            {% endif %}
+            <div style="display: flex; gap: 12px;">
+                <form method="POST" action="{{ url_for('respond_offer', offer_id=offer[0], action='accept') }}" style="flex: 1;">
+                    <button type="submit" class="btn btn-success" style="width: 100%;">Accept Offer</button>
+                </form>
+                <form method="POST" action="{{ url_for('respond_offer', offer_id=offer[0], action='reject') }}" style="flex: 1;">
+                    <button type="submit" class="btn btn-danger" style="width: 100%;">Reject Offer</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

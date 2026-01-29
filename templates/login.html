@@ -1,0 +1,85 @@
+
+<!-- LOGIN PAGE -->
+{% extends "base.html" %}
+
+{% block title %}Login - CPMS{% endblock %}
+
+{% block fullpage_content %}
+<style>
+    .auth-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #2E2E2E 0%, #4A4A4A 100%);
+        padding: 20px;
+    }
+    
+    .auth-box {
+        background: white;
+        border-radius: 16px;
+        padding: 48px;
+        width: 100%;
+        max-width: 440px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    
+    .auth-header {
+        text-align: center;
+        margin-bottom: 32px;
+    }
+    
+    .auth-header h1 {
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: var(--text-primary);
+    }
+    
+    .auth-header p {
+        color: var(--text-secondary);
+        font-size: 14px;
+    }
+</style>
+
+<div class="auth-container">
+    <div class="auth-box">
+        <div class="auth-header">
+            <h1>🎓 CPMS</h1>
+            <p>Sign in to your account</p>
+        </div>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <form method="POST" action="{{ url_for('login') }}">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" class="form-control" required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 16px; margin-top: 8px;">
+                Sign In
+            </button>
+        </form>
+        
+        <p style="text-align: center; margin-top: 16px; font-size: 14px;">
+            <a href="{{ url_for('forgot_password') }}" style="color: var(--primary); text-decoration: none; font-weight: 600;">Forgot password?</a>
+        </p>
+        
+        <p style="text-align: center; margin-top: 16px; color: var(--text-secondary); font-size: 14px;">
+            Don't have an account? <a href="{{ url_for('register') }}" style="color: var(--primary); font-weight: 600;">Register here</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

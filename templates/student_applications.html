@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}My Applications - CPMS{% endblock %}
+{% block page_title %}My Applications{% endblock %}
+
+{% block sidebar %}
+<li><a href="{{ url_for('student_dashboard') }}">
+    <span class="nav-icon">📊</span>
+    <span class="nav-text">Dashboard</span>
+    <span class="nav-tooltip">Dashboard</span>
+</a></li>
+<li><a href="{{ url_for('student_profile') }}">
+    <span class="nav-icon">👤</span>
+    <span class="nav-text">My Profile</span>
+    <span class="nav-tooltip">My Profile</span>
+</a></li>
+<li><a href="{{ url_for('student_resume') }}">
+    <span class="nav-icon">📄</span>
+    <span class="nav-text">AI Resume</span>
+    <span class="nav-tooltip">AI Resume</span>
+</a></li>
+<li><a href="{{ url_for('student_jobs') }}">
+    <span class="nav-icon">💼</span>
+    <span class="nav-text">Recommended Jobs</span>
+    <span class="nav-tooltip">Recommended Jobs</span>
+</a></li>
+<li><a href="{{ url_for('student_applications') }}" class="active">
+    <span class="nav-icon">📝</span>
+    <span class="nav-text">My Applications</span>
+    <span class="nav-tooltip">My Applications</span>
+</a></li>
+<li><a href="{{ url_for('student_offers') }}">
+    <span class="nav-icon">🎁</span>
+    <span class="nav-text">Offers</span>
+    <span class="nav-tooltip">Offers</span>
+</a></li>
+{% endblock %}
+
+{% block content %}
+<!-- Header Section -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
+    <div>
+        <h1 style="font-size: 28px; font-weight: 700; margin-bottom: 8px;">My Job Applications</h1>
+        <p style="color: var(--text-secondary);">Track the status of all your job applications</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Applications List</h3>
+    </div>
+
+    {% if applications %}
+    <div style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Job Title</th>
+                    <th>Company</th>
+                    <th>Location</th>
+                    <th>Match Score</th>
+                    <th>Status</th>
+                    <th>Applied Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in applications %}
+                <tr>
+                    <td><strong>{{ app[7] }}</strong></td>
+                    <td>{{ app[9] }}</td>
+                    <td>{{ app[8] or 'Not specified' }}</td>
+                    <td>{{ app[4] }}%</td>
+                    <td>
+                        <span class="badge {% if app[5] == 'selected' %}badge-success{% elif app[5] == 'shortlisted' %}badge-warning{% elif app[5] == 'rejected' %}badge-danger{% else %}badge-secondary{% endif %}">
+                            {{ app[5].title() }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if app[6] is string %}
+                            {{ app[6] or 'Not specified' }}
+                        {% elif app[6] is not none %}
+                            {% if app[6] is string %}{{ app[6] }}{% elif app[6] is not none %}{{ app[6].strftime('%b %d, %Y') }}{% else %}N/A{% endif %}
+                        {% else %}
+                            Not specified
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 40px;">
+        <p style="color: var(--text-secondary); font-size: 18px;">No applications yet</p>
+        <p style="color: var(--text-secondary);">Start applying to jobs to see your applications here</p>
+        <a href="{{ url_for('student_jobs') }}" class="btn btn-primary" style="margin-top: 16px;">
+            Browse Recommended Jobs
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.data-table th,
+.data-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+.data-table th {
+    background: var(--background-secondary);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.data-table tr:hover {
+    background: var(--background-secondary);
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.badge-success { background: #28a745; color: white; }
+.badge-warning { background: #ffc107; color: black; }
+.badge-danger { background: #dc3545; color: white; }
+.badge-secondary { background: #6c757d; color: white; }
+</style>
+{% endblock %}

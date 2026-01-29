@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Recommended Jobs - CPMS{% endblock %}
+{% block page_title %}Recommended Jobs{% endblock %}
+
+{% block sidebar %}
+<li><a href="{{ url_for('student_dashboard') }}">
+    <span class="nav-icon">📊</span>
+    <span class="nav-text">Dashboard</span>
+    <span class="nav-tooltip">Dashboard</span>
+</a></li>
+<li><a href="{{ url_for('student_profile') }}">
+    <span class="nav-icon">👤</span>
+    <span class="nav-text">My Profile</span>
+    <span class="nav-tooltip">My Profile</span>
+</a></li>
+<li><a href="{{ url_for('student_resume') }}">
+    <span class="nav-icon">📄</span>
+    <span class="nav-text">AI Resume</span>
+    <span class="nav-tooltip">AI Resume</span>
+</a></li>
+<li><a href="{{ url_for('student_jobs') }}" class="active">
+    <span class="nav-icon">💼</span>
+    <span class="nav-text">Recommended Jobs</span>
+    <span class="nav-tooltip">Recommended Jobs</span>
+</a></li>
+<li><a href="{{ url_for('student_applications') }}">
+    <span class="nav-icon">📝</span>
+    <span class="nav-text">My Applications</span>
+    <span class="nav-tooltip">My Applications</span>
+</a></li>
+<li><a href="{{ url_for('student_offers') }}">
+    <span class="nav-icon">🎁</span>
+    <span class="nav-text">Offers</span>
+    <span class="nav-tooltip">Offers</span>
+</a></li>
+{% endblock %}
+
+{% block content %}
+<!-- Header Section -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
+    <div>
+        <h1 style="font-size: 28px; font-weight: 700; margin-bottom: 8px;">🤖 AI-Recommended Jobs</h1>
+        <p style="color: var(--text-secondary);">Jobs matched to your profile using our intelligent recommendation system</p>
+    </div>
+</div>
+
+{% if jobs %}
+    <div class="jobs-grid">
+        {% for job in jobs %}
+        <div class="job-card">
+            <div class="job-header">
+                <h4>{{ job[2] }}</h4>
+                <div class="match-score">
+                    <span class="badge badge-success">{{ "%.0f"|format(job[0]) }}% Match</span>
+                </div>
+            </div>
+            <div class="job-company">{{ job[9] }}</div>
+            <div class="job-details">
+                <p><strong>Location:</strong> {{ job[5] or 'Not specified' }}</p>
+                <p><strong>Salary:</strong>
+                    {% if job[6] is not none and job[7] is not none %}
+                        ${{ "%.2f"|format(job[6]) }} - ${{ "%.2f"|format(job[7]) }}
+                    {% else %}
+                        Not specified
+                    {% endif %}
+                </p>
+                <p><strong>Type:</strong> {{ (job[8] or '')|replace('_',' ')|title }}</p>
+            </div>
+            <div class="job-description">
+                {{ job[3][:150] }}{% if job[3]|length > 150 %}...{% endif %}
+            </div>
+            <div class="job-actions">
+                {% if job[1] in applied_jobs %}
+                <span class="badge badge-info">Already Applied</span>
+                {% else %}
+                <form method="POST" action="{{ url_for('apply_job', job_id=job[1]) }}" style="display: inline;">
+                    <button type="submit" class="btn btn-primary">Apply Now</button>
+                </form>
+                {% endif %}
+                <a href="{{ url_for('job_details', job_id=job[1]) }}" class="btn btn-secondary">View Details</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 40px;">
+        <p style="color: var(--text-secondary); font-size: 18px;">No job recommendations yet</p>
+        <p style="color: var(--text-secondary);">Complete your profile to get personalized job recommendations</p>
+        <a href="{{ url_for('student_profile') }}" class="btn btn-primary" style="margin-top: 16px;">
+            Complete Profile
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.jobs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.job-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    background: var(--background);
+    transition: box-shadow 0.3s;
+}
+
+.job-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.job-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+}
+
+.job-header h4 {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 18px;
+}
+
+.match-score {
+    text-align: right;
+}
+
+.job-company {
+    color: var(--primary);
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.job-details p {
+    margin: 4px 0;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.job-description {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin: 12px 0;
+    line-height: 1.4;
+}
+
+.job-actions {
+    margin-top: 16px;
+    display: flex;
+    gap: 8px;
+}
+
+.job-actions .btn {
+    flex: 1;
+    padding: 8px 16px;
+    font-size: 14px;
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.badge-success { background: #28a745; color: white; }
+.badge-info { background: #17a2b8; color: white; }
+</style>
+{% endblock %}

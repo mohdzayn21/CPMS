@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}Reports & Analytics - CPMS{% endblock %}
+{% block page_title %}Reports & Analytics{% endblock %}
+
+{% block sidebar %}
+<li><a href="{{ url_for('admin_dashboard') }}">
+    <span class="nav-icon">📊</span>
+    <span class="nav-text">Dashboard</span>
+    <span class="nav-tooltip">Dashboard</span>
+</a></li>
+<li><a href="{{ url_for('admin_users') }}">
+    <span class="nav-icon">👥</span>
+    <span class="nav-text">All Users</span>
+    <span class="nav-tooltip">All Users</span>
+</a></li>
+<li><a href="{{ url_for('admin_students') }}">
+    <span class="nav-icon">👨‍🎓</span>
+    <span class="nav-text">Students</span>
+    <span class="nav-tooltip">Students</span>
+</a></li>
+<li><a href="{{ url_for('admin_companies') }}">
+    <span class="nav-icon">🏢</span>
+    <span class="nav-text">Companies</span>
+    <span class="nav-tooltip">Companies</span>
+</a></li>
+<li><a href="{{ url_for('admin_jobs') }}">
+    <span class="nav-icon">💼</span>
+    <span class="nav-text">Job Management</span>
+    <span class="nav-tooltip">Job Management</span>
+</a></li>
+<li><a href="{{ url_for('admin_placements') }}">
+    <span class="nav-icon">🎯</span>
+    <span class="nav-text">Placements</span>
+    <span class="nav-tooltip">Placements</span>
+</a></li>
+<li><a href="{{ url_for('admin_reports') }}" class="active">
+    <span class="nav-icon">📈</span>
+    <span class="nav-text">Reports</span>
+    <span class="nav-tooltip">Reports</span>
+</a></li>
+<li><a href="{{ url_for('admin_approvals') }}">
+    <span class="nav-icon">✅</span>
+    <span class="nav-text">Approvals</span>
+    <span class="nav-tooltip">Approvals</span>
+</a></li>
+{% endblock %}
+
+{% block content %}
+<!-- Overall Statistics -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="label">Total Students</div>
+        <div class="value">{{ overall.total }}</div>
+        <div class="change">Registered students</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">Placed Students</div>
+        <div class="value">{{ overall.placed }}</div>
+        <div class="change">Successfully placed</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">Unplaced Students</div>
+        <div class="value">{{ overall.unplaced }}</div>
+        <div class="change">Still seeking placement</div>
+    </div>
+    <div class="stat-card">
+        <div class="label">Placement Rate</div>
+        <div class="value">{{ overall.rate }}%</div>
+        <div class="change">Overall success rate</div>
+    </div>
+</div>
+
+<!-- Branch-wise Statistics -->
+<div class="card">
+    <div class="card-header">
+        <h3>Branch-wise Placement Statistics</h3>
+        <p>Placement performance by academic branch</p>
+    </div>
+
+    {% if branch_stats %}
+    <div style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Branch</th>
+                    <th>Total Students</th>
+                    <th>Placed</th>
+                    <th>Placement Rate</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for stat in branch_stats %}
+                <tr>
+                    <td><strong>{{ stat[0] or 'Not specified' }}</strong></td>
+                    <td>{{ stat[1] }}</td>
+                    <td>{{ stat[2] }}</td>
+                    <td>
+                        {% set rate = (stat[2] / stat[1] * 100) if stat[1] > 0 else 0 %}
+                        {{ rate|round(1) }}%
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 40px;">
+        <p style="color: var(--text-secondary); font-size: 18px;">No branch data available</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Company Hiring Statistics -->
+<div class="card" style="margin-top: 24px;">
+    <div class="card-header">
+        <h3>Company Hiring Statistics</h3>
+        <p>Hiring performance by company</p>
+    </div>
+
+    {% if company_hiring %}
+    <div style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Company</th>
+                    <th>Students Hired</th>
+                    <th>Average Match Score</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for company in company_hiring %}
+                <tr>
+                    <td><strong>{{ company[0] }}</strong></td>
+                    <td>{{ company[1] }}</td>
+                    <td>{{ company[2]|round(1) if company[2] else 'N/A' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 40px;">
+        <p style="color: var(--text-secondary); font-size: 18px;">No hiring data available</p>
+        <p style="color: var(--text-secondary);">Hiring statistics will appear here once placements occur</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+}
+
+.stat-card .label {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.stat-card .value {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.stat-card .change {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.data-table th,
+.data-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+.data-table th {
+    background: var(--background-secondary);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.data-table tr:hover {
+    background: var(--background-secondary);
+}
+</style>
+{% endblock %}

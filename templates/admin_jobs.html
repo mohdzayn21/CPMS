@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Job Management - CPMS{% endblock %}
+{% block page_title %}Job Management{% endblock %}
+
+{% block sidebar %}
+<li><a href="{{ url_for('admin_dashboard') }}">
+    <span class="nav-icon">📊</span>
+    <span class="nav-text">Dashboard</span>
+    <span class="nav-tooltip">Dashboard</span>
+</a></li>
+<li><a href="{{ url_for('admin_users') }}">
+    <span class="nav-icon">👥</span>
+    <span class="nav-text">All Users</span>
+    <span class="nav-tooltip">All Users</span>
+</a></li>
+<li><a href="{{ url_for('admin_students') }}">
+    <span class="nav-icon">👨‍🎓</span>
+    <span class="nav-text">Students</span>
+    <span class="nav-tooltip">Students</span>
+</a></li>
+<li><a href="{{ url_for('admin_companies') }}">
+    <span class="nav-icon">🏢</span>
+    <span class="nav-text">Companies</span>
+    <span class="nav-tooltip">Companies</span>
+</a></li>
+<li><a href="{{ url_for('admin_jobs') }}" class="active">
+    <span class="nav-icon">💼</span>
+    <span class="nav-text">Job Management</span>
+    <span class="nav-tooltip">Job Management</span>
+</a></li>
+<li><a href="{{ url_for('admin_placements') }}">
+    <span class="nav-icon">🎯</span>
+    <span class="nav-text">Placements</span>
+    <span class="nav-tooltip">Placements</span>
+</a></li>
+<li><a href="{{ url_for('admin_reports') }}">
+    <span class="nav-icon">📈</span>
+    <span class="nav-text">Reports</span>
+    <span class="nav-tooltip">Reports</span>
+</a></li>
+<li><a href="{{ url_for('admin_approvals') }}">
+    <span class="nav-icon">✅</span>
+    <span class="nav-text">Approvals</span>
+    <span class="nav-tooltip">Approvals</span>
+</a></li>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3>All Job Postings</h3>
+        <p>Monitor and manage job postings across all companies</p>
+    </div>
+
+    {% if jobs %}
+    <div style="overflow-x: auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Job Title</th>
+                    <th>Company</th>
+                    <th>Location</th>
+                    <th>Salary Range</th>
+                    <th>Type</th>
+                    <th>Applications</th>
+                    <th>Status</th>
+                    <th>Posted</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for job in jobs %}
+                <tr>
+                    <td>
+                        <strong>{{ job[2] }}</strong><br>
+                        <small style="color: var(--text-secondary);">{{ job[3][:100] }}{% if job[3]|length > 100 %}...{% endif %}</small>
+                    </td>
+                    <td>{{ job[13] }}</td>
+                    <td>{{ job[7] or 'Not specified' }}</td>
+                    <td>
+                        {% if job[8] and job[9] %}
+                        ${{ job[8] }} - ${{ job[9] }}
+                        {% else %}
+                        Not specified
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge badge-info">{{ job[10].replace('_', ' ').title() }}</span>
+                    </td>
+                    <td>
+                        <span class="badge badge-primary">{{ job[14] }} applications</span>
+                    </td>
+                    <td>
+                        {% if job[11] %}
+                        <span class="badge badge-success">Active</span>
+                        {% else %}
+                        <span class="badge badge-secondary">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>{% if job[12] is string %}{{ job[12] }}{% elif job[12] is not none %}{{ job[12].strftime('%b %d, %Y') }}{% else %}N/A{% endif %}</td>
+                    <td>
+                        <a href="{{ url_for('admin_job_candidates', job_id=job[0]) }}" class="btn btn-sm btn-primary">View Candidates</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 40px;">
+        <p style="color: var(--text-secondary); font-size: 18px;">No job postings yet</p>
+        <p style="color: var(--text-secondary);">Job postings will appear here once companies create them</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.data-table th,
+.data-table td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+.data-table th {
+    background: var(--background-secondary);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.data-table tr:hover {
+    background: var(--background-secondary);
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.badge-primary { background: var(--primary); color: white; }
+.badge-info { background: #17a2b8; color: white; }
+.badge-secondary { background: #6c757d; color: white; }
+.badge-success { background: #28a745; color: white; }
+.badge-warning { background: #ffc107; color: black; }
+.badge-danger { background: #dc3545; color: white; }
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 12px;
+    border-radius: 6px;
+}
+</style>
+{% endblock %}

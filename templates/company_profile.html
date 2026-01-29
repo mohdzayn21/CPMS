@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Company Profile - CPMS{% endblock %}
+{% block page_title %}Company Profile{% endblock %}
+
+{% block sidebar %}
+<li><a href="{{ url_for('company_dashboard') }}">
+    <span class="nav-icon">📊</span>
+    <span class="nav-text">Dashboard</span>
+    <span class="nav-tooltip">Dashboard</span>
+</a></li>
+<li><a href="{{ url_for('company_profile') }}" class="active">
+    <span class="nav-icon">🏢</span>
+    <span class="nav-text">Company Profile</span>
+    <span class="nav-tooltip">Company Profile</span>
+</a></li>
+<li><a href="{{ url_for('company_jobs') }}">
+    <span class="nav-icon">💼</span>
+    <span class="nav-text">My Jobs</span>
+    <span class="nav-tooltip">My Jobs</span>
+</a></li>
+<li><a href="{{ url_for('company_applications') }}">
+    <span class="nav-icon">📝</span>
+    <span class="nav-text">Applications</span>
+    <span class="nav-tooltip">Applications</span>
+</a></li>
+{% endblock %}
+
+{% block content %}
+<!-- Header Section -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
+    <div>
+        <h1 style="font-size: 28px; font-weight: 700; margin-bottom: 8px;">Company Profile</h1>
+        <p style="color: var(--text-secondary);">Update your company information and details</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Profile Information</h3>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }}" style="margin: 16px;">{{ message }}</div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('company_profile') }}">
+        <div class="form-grid">
+            <!-- Basic Company Information -->
+            <div class="form-section">
+                <h4>Basic Information</h4>
+                <div class="form-group">
+                    <label for="company_name">Company Name *</label>
+                    <input type="text" id="company_name" name="company_name" class="form-control"
+                           value="{{ company[2] if company else '' }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="industry">Industry</label>
+                    <input type="text" id="industry" name="industry" class="form-control"
+                           value="{{ company[3] if company else '' }}"
+                           placeholder="e.g., Technology, Finance, Healthcare">
+                </div>
+                <div class="form-group">
+                    <label for="website">Website</label>
+                    <input type="url" id="website" name="website" class="form-control"
+                           value="{{ company[4] if company else '' }}"
+                           placeholder="https://www.company.com">
+                </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="form-section">
+                <h4>Contact Information</h4>
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" name="phone" class="form-control"
+                           value="{{ company[5] if company else '' }}"
+                           placeholder="+91-XXXXXXXXXX">
+                </div>
+                <div class="form-group">
+                    <label for="address">Address</label>
+                    <textarea id="address" name="address" class="form-control" rows="3"
+                              placeholder="Company address">{{ company[6] if company else '' }}</textarea>
+                </div>
+            </div>
+
+            <!-- Company Description -->
+            <div class="form-section" style="grid-column: 1 / -1;">
+                <h4>Company Description</h4>
+                <div class="form-group">
+                    <label for="description">About Your Company</label>
+                    <textarea id="description" name="description" class="form-control" rows="5"
+                              placeholder="Describe your company, culture, values, and what makes you a great place to work...">{{ company[7] if company else '' }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 24px;">
+            <button type="submit" class="btn btn-primary" style="padding: 14px 24px; font-size: 16px; font-weight: 700;">
+                📋 Save Profile
+            </button>
+            <a href="{{ url_for('company_dashboard') }}" class="btn btn-secondary" style="margin-left: 12px; padding: 14px 24px; font-weight: 700;">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+<style>
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 24px;
+    margin-top: 20px;
+}
+
+.form-section {
+    background: var(--background-secondary);
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.form-section h4 {
+    margin: 0 0 16px 0;
+    color: var(--text-primary);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.form-control {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 60px;
+}
+
+.alert {
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+.alert-danger { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+</style>
+{% endblock %}

@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Student Profile - Admin{% endblock %}
+{% block page_title %}Student Profile{% endblock %}
+
+{% block sidebar %}
+<li><a href="{{ url_for('admin_dashboard') }}">
+    <span class="nav-icon">📊</span>
+    <span class="nav-text">Dashboard</span>
+    <span class="nav-tooltip">Dashboard</span>
+</a></li>
+<li><a href="{{ url_for('admin_users') }}">
+    <span class="nav-icon">👥</span>
+    <span class="nav-text">All Users</span>
+    <span class="nav-tooltip">All Users</span>
+</a></li>
+<li><a href="{{ url_for('admin_students') }}" class="active">
+    <span class="nav-icon">👨‍🎓</span>
+    <span class="nav-text">Students</span>
+    <span class="nav-tooltip">Students</span>
+</a></li>
+<li><a href="{{ url_for('admin_companies') }}">
+    <span class="nav-icon">🏢</span>
+    <span class="nav-text">Companies</span>
+    <span class="nav-tooltip">Companies</span>
+</a></li>
+<li><a href="{{ url_for('admin_jobs') }}">
+    <span class="nav-icon">💼</span>
+    <span class="nav-text">Job Management</span>
+    <span class="nav-tooltip">Job Management</span>
+</a></li>
+<li><a href="{{ url_for('admin_placements') }}">
+    <span class="nav-icon">🎯</span>
+    <span class="nav-text">Placements</span>
+    <span class="nav-tooltip">Placements</span>
+</a></li>
+<li><a href="{{ url_for('admin_reports') }}">
+    <span class="nav-icon">📈</span>
+    <span class="nav-text">Reports</span>
+    <span class="nav-tooltip">Reports</span>
+</a></li>
+<li><a href="{{ url_for('admin_approvals') }}">
+    <span class="nav-icon">✅</span>
+    <span class="nav-text">Approvals</span>
+    <span class="nav-tooltip">Approvals</span>
+</a></li>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3>{{ student[1] }}'s Profile</h3>
+        <p>Email: {{ student[16] }} | Joined: {% if student[17] is string %}{{ student[17] }}{% elif student[17] is not none %}{{ student[17].strftime('%Y-%m-%d') }}{% else %}N/A{% endif %}</p>
+        <a href="{{ url_for('admin_placements') }}" class="btn btn-secondary" style="margin-top: 10px;">← Back to Placements</a>
+    </div>
+
+    <div class="form-grid">
+        <!-- Basic Information -->
+        <div class="form-section">
+            <h4>Basic Information</h4>
+            <div class="info-group">
+                <label>Full Name:</label>
+                <span>{{ student[1] or 'Not provided' }}</span>
+            </div>
+            <div class="info-group">
+                <label>Phone Number:</label>
+                <span>{{ student[2] or 'Not provided' }}</span>
+            </div>
+            <div class="info-group">
+                <label>Profile Completion:</label>
+                <span>{{ student[15] }}%</span>
+            </div>
+        </div>
+
+        <!-- Education -->
+        <div class="form-section">
+            <h4>Education</h4>
+            <div class="info-group">
+                <label>College Name:</label>
+                <span>{{ student[3] or 'Not provided' }}</span>
+            </div>
+            <div class="info-group">
+                <label>Degree:</label>
+                <span>{{ student[4] or 'Not provided' }}</span>
+            </div>
+            <div class="info-group">
+                <label>Branch/Specialization:</label>
+                <span>{{ student[5] or 'Not provided' }}</span>
+            </div>
+            <div class="info-group">
+                <label>Graduation Year:</label>
+                <span>{{ student[6] or 'Not provided' }}</span>
+            </div>
+            <div class="info-group">
+                <label>CGPA:</label>
+                <span>{{ student[7] or 'Not provided' }}</span>
+            </div>
+        </div>
+
+        <!-- Skills & Experience -->
+        <div class="form-section">
+            <h4>Skills & Experience</h4>
+            <div class="info-group">
+                <label>Technical Skills:</label>
+                <span>{{ student[8] or 'Not provided' }}</span>
+            </div>
+            <div class="info-group">
+                <label>Non-Technical Skills:</label>
+                <span>{{ student[9] or 'Not provided' }}</span>
+            </div>
+            <div class="info-group">
+                <label>Projects:</label>
+                <span>{{ student[10] or 'Not provided' }}</span>
+            </div>
+            <div class="info-group">
+                <label>Certifications:</label>
+                <span>{{ student[11] or 'Not provided' }}</span>
+            </div>
+            <div class="info-group">
+                <label>Internships:</label>
+                <span>{{ student[12] or 'Not provided' }}</span>
+            </div>
+        </div>
+
+        <!-- Career Preferences -->
+        <div class="form-section">
+            <h4>Career Preferences</h4>
+            <div class="info-group">
+                <label>Career Interests:</label>
+                <span>{{ student[13] or 'Not provided' }}</span>
+            </div>
+            <div class="info-group">
+                <label>Preferred Location:</label>
+                <span>{{ student[14] or 'Not provided' }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 24px;
+    margin-top: 20px;
+}
+
+.form-section {
+    background: var(--background-secondary);
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.form-section h4 {
+    margin: 0 0 16px 0;
+    color: var(--text-primary);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.info-group {
+    margin-bottom: 16px;
+}
+
+.info-group label {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--text-primary);
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.info-group span {
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.4;
+    white-space: pre-wrap;
+}
+</style>
+{% endblock %}

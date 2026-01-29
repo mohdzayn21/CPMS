@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block title %}Applications - CPMS{% endblock %}
+{% block page_title %}Job Applications{% endblock %}
+
+{% block sidebar %}
+<li><a href="{{ url_for('company_dashboard') }}">
+    <span class="nav-icon">📊</span>
+    <span class="nav-text">Dashboard</span>
+    <span class="nav-tooltip">Dashboard</span>
+</a></li>
+<li><a href="{{ url_for('company_profile') }}">
+    <span class="nav-icon">🏢</span>
+    <span class="nav-text">Company Profile</span>
+    <span class="nav-tooltip">Company Profile</span>
+</a></li>
+<li><a href="{{ url_for('company_jobs') }}">
+    <span class="nav-icon">💼</span>
+    <span class="nav-text">My Jobs</span>
+    <span class="nav-tooltip">My Jobs</span>
+</a></li>
+<li><a href="{{ url_for('company_applications') }}" class="active">
+    <span class="nav-icon">📝</span>
+    <span class="nav-text">Applications</span>
+    <span class="nav-tooltip">Applications</span>
+</a></li>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3>Job Applications</h3>
+        <p>Review and manage applications received for your job postings</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }}">{{ message }}</div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    {% if applications %}
+    <div class="applications-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Applicant</th>
+                    <th>Job Position</th>
+                    <th>Qualification</th>
+                    <th>CGPA</th>
+                    <th>Skills</th>
+                    <th>Status</th>
+                    <th>Applied Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in applications %}
+                <tr>
+                    <td>
+                        <div style="font-weight: 500;">{{ app[8] }}</div>
+                        <div style="color: var(--text-secondary); font-size: 14px;">{{ app[13] }}</div>
+                    </td>
+                    <td>{{ app[7] }}</td>
+                    <td>
+                        <div>{{ app[9] }}</div>
+                        <div style="color: var(--text-secondary); font-size: 14px;">{{ app[10] }}</div>
+                    </td>
+                    <td>{{ app[11] or 'N/A' }}</td>
+                    <td>
+                        <div style="max-width: 200px; overflow: hidden; text-overflow: ellipsis;">
+                            {{ app[12] or 'Not specified' }}
+                        </div>
+                    </td>
+                    <td>
+                        {% if app[5] == 'applied' %}
+                        <span class="badge badge-info">Applied</span>
+                        {% elif app[5] == 'shortlisted' %}
+                        <span class="badge badge-warning">Shortlisted</span>
+                        {% elif app[5] == 'selected' %}
+                        <span class="badge badge-success">Selected</span>
+                        {% elif app[5] == 'rejected' %}
+                        <span class="badge badge-danger">Rejected</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if app[6] is string %}
+                            {{ app[6] or 'N/A' }}
+                        {% elif app[6] is not none %}
+                            {{ app[6].strftime('%b %d, %Y') }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <a href="{{ url_for('view_application', application_id=app[0]) }}" class="btn btn-sm btn-primary" style="text-decoration: none; text-align: center; width: 100%; padding: 12px 16px;">
+                                View Details
+                            </a>
+                            <form method="POST" action="{{ url_for('update_application', app_id=app[0]) }}" style="display: block;">
+                                <select name="status" onchange="this.form.submit()" class="status-select">
+                                    <option value="applied" {% if app[5] == 'applied' %}selected{% endif %}>Applied</option>
+                                    <option value="shortlisted" {% if app[5] == 'shortlisted' %}selected{% endif %}>Shortlist</option>
+                                    <option value="selected" {% if app[5] == 'selected' %}selected{% endif %}>Select</option>
+                                    <option value="rejected" {% if app[5] == 'rejected' %}selected{% endif %}>Reject</option>
+                                </select>
+                            </form>
+                            <a href="mailto:{{ app[14] }}" class="btn btn-sm btn-secondary" style="text-decoration: none; text-align: center; padding: 12px 16px;">
+                                Contact
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 60px 20px;">
+        <div style="font-size: 48px; margin-bottom: 16px;">📝</div>
+        <h4 style="color: var(--text-secondary); margin-bottom: 8px;">No applications received yet</h4>
+        <p style="color: var(--text-secondary); margin-bottom: 24px;">
+            Applications will appear here once students apply to your job postings
+        </p>
+        <a href="{{ url_for('company_jobs') }}" class="btn btn-primary">
+            View My Jobs
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.applications-table {
+    margin-top: 20px;
+    overflow-x: auto;
+}
+
+.applications-table table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card-bg);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.applications-table th,
+.applications-table td {
+    padding: 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+.applications-table th {
+    background: var(--background);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.applications-table tr:hover {
+    background: var(--background);
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.badge-info {
+    background: #E3F2FD;
+    color: #1565C0;
+}
+
+.badge-warning {
+    background: #FFF3E0;
+    color: #E65100;
+}
+
+.badge-success {
+    background: #E8F5E8;
+    color: #2E7D32;
+}
+
+.badge-danger {
+    background: #FFEBEE;
+    color: #C62828;
+}
+
+.status-select {
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: white;
+    font-size: 14px;
+    min-width: 120px;
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 14px;
+    border-radius: 6px;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn-secondary {
+    background: var(--secondary);
+    color: white;
+    border: none;
+    transition: background 0.3s;
+}
+
+.btn-secondary:hover {
+    background: #3E3E3E;
+    color: white;
+    text-decoration: none;
+}
+
+.btn-primary {
+    background: var(--info);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.3s;
+}
+
+.btn-primary:hover {
+    background: #1976D2;
+    color: white;
+    text-decoration: none;
+}
+</style>
+{% endblock %}

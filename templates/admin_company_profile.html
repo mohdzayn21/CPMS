@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}Company Profile - Admin{% endblock %}
+{% block page_title %}Company Profile{% endblock %}
+
+{% block sidebar %}
+<li><a href="{{ url_for('admin_dashboard') }}">
+    <span class="nav-icon">📊</span>
+    <span class="nav-text">Dashboard</span>
+    <span class="nav-tooltip">Dashboard</span>
+</a></li>
+<li><a href="{{ url_for('admin_users') }}">
+    <span class="nav-icon">👥</span>
+    <span class="nav-text">All Users</span>
+    <span class="nav-tooltip">All Users</span>
+</a></li>
+<li><a href="{{ url_for('admin_students') }}">
+    <span class="nav-icon">👨‍🎓</span>
+    <span class="nav-text">Students</span>
+    <span class="nav-tooltip">Students</span>
+</a></li>
+<li><a href="{{ url_for('admin_companies') }}" class="active">
+    <span class="nav-icon">🏢</span>
+    <span class="nav-text">Companies</span>
+    <span class="nav-tooltip">Companies</span>
+</a></li>
+<li><a href="{{ url_for('admin_jobs') }}">
+    <span class="nav-icon">💼</span>
+    <span class="nav-text">Job Management</span>
+    <span class="nav-tooltip">Job Management</span>
+</a></li>
+<li><a href="{{ url_for('admin_placements') }}">
+    <span class="nav-icon">🎯</span>
+    <span class="nav-text">Placements</span>
+    <span class="nav-tooltip">Placements</span>
+</a></li>
+<li><a href="{{ url_for('admin_reports') }}">
+    <span class="nav-icon">📈</span>
+    <span class="nav-text">Reports</span>
+    <span class="nav-tooltip">Reports</span>
+</a></li>
+<li><a href="{{ url_for('admin_approvals') }}">
+    <span class="nav-icon">✅</span>
+    <span class="nav-text">Approvals</span>
+    <span class="nav-tooltip">Approvals</span>
+</a></li>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h3>{{ company[2] }}'s Profile</h3>
+        <p>Email: {{ company[8] }} | Joined: {% if company[9] is string %}{{ company[9] }}{% elif company[9] is not none %}{{ company[9].strftime('%Y-%m-%d') }}{% else %}N/A{% endif %}</p>
+        <a href="{{ url_for('admin_companies') }}" class="btn btn-secondary" style="margin-top: 10px;">← Back to Companies</a>
+    </div>
+
+    <div class="form-grid">
+        <!-- Basic Information -->
+        <div class="form-section">
+            <h4>Basic Information</h4>
+            <div class="info-group">
+                <label>Company Name:</label>
+                <span>{{ company[2] or 'Not provided' }}</span>
+            </div>
+            <div class="info-group">
+                <label>Industry:</label>
+                <span>{{ company[3] or 'Not provided' }}</span>
+            </div>
+            <div class="info-group">
+                <label>Website:</label>
+                <span>
+                    {% if company[4] %}
+                        <a href="{{ company[4] }}" target="_blank">{{ company[4] }}</a>
+                    {% else %}
+                        Not provided
+                    {% endif %}
+                </span>
+            </div>
+            <div class="info-group">
+                <label>Email:</label>
+                <span>{{ company[8] or 'Not provided' }}</span>
+            </div>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="form-section">
+            <h4>Contact Information</h4>
+            <div class="info-group">
+                <label>Phone Number:</label>
+                <span>{{ company[5] or 'Not provided' }}</span>
+            </div>
+            <div class="info-group">
+                <label>Company Address:</label>
+                <span>{{ company[6] or 'Not provided' }}</span>
+            </div>
+        </div>
+
+        <!-- Company Details -->
+        <div class="form-section">
+            <h4>Company Details</h4>
+            <div class="info-group">
+                <label>Approval Status:</label>
+                <span>
+                    {% if company[10] == 1 %}
+                        <span style="color: green; font-weight: bold;">✓ Approved</span>
+                    {% else %}
+                        <span style="color: orange; font-weight: bold;">⏳ Pending Approval</span>
+                    {% endif %}
+                </span>
+            </div>
+            <div class="info-group">
+                <label>Registration Date:</label>
+                <span>{% if company[9] is string %}{{ company[9] }}{% elif company[9] is not none %}{{ company[9].strftime('%Y-%m-%d') }}{% else %}N/A{% endif %}</span>
+            </div>
+        </div>
+
+        <!-- Company Description -->
+        <div class="form-section" style="grid-column: 1 / -1;">
+            <h4>Company Description</h4>
+            <div class="info-group">
+                <label>About Company:</label>
+                <span style="white-space: pre-wrap;">{{ company[7] or 'Not provided' }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Section -->
+    <div class="form-section" style="margin-top: 30px; padding: 20px; background-color: #f8f9fa; border-radius: 8px;">
+        <h4>Account Summary</h4>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 15px;">
+            <div style="text-align: center; padding: 15px;">
+                <div style="font-size: 24px; font-weight: bold; color: var(--primary-color);">Active</div>
+                <div style="font-size: 12px; color: var(--text-secondary);">Account Status</div>
+            </div>
+            <div style="text-align: center; padding: 15px;">
+                <div style="font-size: 24px; font-weight: bold; color: var(--primary-color);">Member</div>
+                <div style="font-size: 12px; color: var(--text-secondary);">User Type</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .info-group {
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .info-group label {
+        display: block;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 5px;
+        font-size: 12px;
+        text-transform: uppercase;
+    }
+    
+    .info-group span {
+        font-size: 14px;
+        color: var(--text-primary);
+        word-break: break-word;
+    }
+    
+    .info-group a {
+        color: var(--primary-color);
+        text-decoration: none;
+    }
+    
+    .info-group a:hover {
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}

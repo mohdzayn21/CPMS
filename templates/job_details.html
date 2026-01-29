@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Job Details - CPMS{% endblock %}
+{% block page_title %}Job Details{% endblock %}
+
+{% block content %}
+<!-- Header Section -->
+<div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 32px;">
+    <div>
+        <h1 style="font-size: 28px; font-weight: 700; margin-bottom: 8px;">{{ job[2] }}</h1>
+        <p style="color: var(--text-secondary); font-size: 16px;">{{ job[13] }}</p>
+    </div>
+</div>
+
+<div class="card">
+    <!-- Key Details Grid -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; padding: 24px; border-bottom: 1px solid var(--border);">
+        <div>
+            <p style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 8px; font-weight: 600;">📍 Location</p>
+            <p style="font-size: 14px; color: var(--text-primary);">{{ job[7] or 'Not specified' }}</p>
+        </div>
+        <div>
+            <p style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 8px; font-weight: 600;">💼 Job Type</p>
+            <p style="font-size: 14px; color: var(--text-primary);">{{ (job[10] or 'Not specified')|replace('_',' ')|title }}</p>
+        </div>
+        <div>
+            <p style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 8px; font-weight: 600;">💰 Salary</p>
+            <p style="font-size: 14px; color: var(--text-primary);">
+                {% set min_salary = (job[8]|default(0))|float %}
+                {% set max_salary = (job[9]|default(0))|float %}
+                {% if min_salary > 0 and max_salary > 0 %}
+                    ${{ "%.2f"|format(min_salary) }} - ${{ "%.2f"|format(max_salary) }}
+                {% elif min_salary > 0 %}
+                    ${{ "%.2f"|format(min_salary) }}
+                {% elif max_salary > 0 %}
+                    ${{ "%.2f"|format(max_salary) }}
+                {% else %}
+                    Not specified
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <!-- Job Description -->
+    <div style="padding: 24px; border-bottom: 1px solid var(--border);">
+        <h4 style="margin-bottom: 12px; font-size: 16px; font-weight: 600; color: var(--text-primary);">📋 Job Description</h4>
+        <p style="color: var(--text-secondary); line-height: 1.8; white-space: pre-wrap;">{{ job[3] }}</p>
+    </div>
+
+    <!-- Required Skills -->
+    <div style="padding: 24px; border-bottom: 1px solid var(--border);">
+        <h4 style="margin-bottom: 12px; font-size: 16px; font-weight: 600; color: var(--text-primary);">🎯 Required Skills</h4>
+        <p style="color: var(--text-secondary); line-height: 1.8; white-space: pre-wrap;">{{ job[4] or 'Not specified' }}</p>
+    </div>
+
+    <!-- Actions -->
+    <div style="padding: 24px; display: flex; gap: 12px;">
+        {% if session.role == 'student' and not applied %}
+        <form method="POST" action="{{ url_for('apply_job', job_id=job[0]) }}" style="flex: 1;">
+            <button class="btn btn-primary" type="submit" style="width: 100%; padding: 12px 24px; font-size: 14px;">
+                ✓ Apply Now
+            </button>
+        </form>
+        {% elif session.role == 'student' and applied %}
+        <span class="badge badge-success" style="padding: 12px 24px;">✓ Already Applied</span>
+        {% endif %}
+        <a href="{{ url_for('student_jobs') }}" class="btn btn-secondary" style="text-decoration: none; padding: 12px 24px;">
+            ← Back to Jobs
+        </a>
+    </div>
+</div>
+
+<style>
+.badge {
+    display: inline-block;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.badge-success {
+    background: #E8F5E9;
+    color: #2E7D32;
+}
+
+.badge-info {
+    background: #E3F2FD;
+    color: #1565C0;
+}
+
+.btn {
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #42A5F5 0%, #1976D2 100%);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #1976D2 0%, #1565C0 100%);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(66, 165, 245, 0.4);
+}
+
+.btn-secondary {
+    background: #4A4A4A;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #2E2E2E;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(46, 46, 46, 0.4);
+}
+</style>
+{% endblock %}

@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}Offer Details - CPMS{% endblock %}
+{% block page_title %}Offer Details{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div style="display: flex; justify-content: space-between; align-items: start;">
+            <div>
+                <h3>{{ offer[10] }}</h3>
+                <p style="color: var(--text-secondary); margin-top: 4px;">From {{ offer[17] }}</p>
+            </div>
+            <span class="badge {% if offer[7] == 'pending' %}badge-warning{% elif offer[7] == 'accepted' %}badge-success{% else %}badge-danger{% endif %}">
+                {% if offer[7] == 'pending' %}
+                ⏳ Pending Response
+                {% elif offer[7] == 'accepted' %}
+                ✓ Accepted
+                {% else %}
+                ✕ Rejected
+                {% endif %}
+            </span>
+        </div>
+    </div>
+
+    <!-- Offer Information -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 20px; border-bottom: 1px solid var(--border);">
+        <div>
+            <h4 style="margin-bottom: 16px; font-size: 16px; font-weight: 600; color: var(--text-primary);">Offer Information</h4>
+            
+            <div style="margin-bottom: 16px;">
+                <p style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 4px;">Job Position</p>
+                <p style="font-size: 16px; font-weight: 600; color: var(--text-primary);">{{ offer[10] }}</p>
+            </div>
+
+            <div style="margin-bottom: 16px;">
+                <p style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 4px;">Company</p>
+                <p style="font-size: 14px; color: var(--text-primary);">{{ offer[17] }}</p>
+            </div>
+
+            <div style="margin-bottom: 16px;">
+                <p style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 4px;">Location</p>
+                <p style="font-size: 14px; color: var(--text-primary);">{{ offer[13] or 'Not specified' }}</p>
+            </div>
+
+            <div style="margin-bottom: 16px;">
+                <p style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 4px;">Offer Date</p>
+                <p style="font-size: 14px; color: var(--text-primary);">
+                    {% if offer[8] is string %}
+                        {{ offer[8] }}
+                    {% elif offer[8] is not none %}
+                        {{ offer[8].strftime('%b %d, %Y') }}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <div>
+            <h4 style="margin-bottom: 16px; font-size: 16px; font-weight: 600; color: var(--text-primary);">Compensation & Benefits</h4>
+            
+            <div style="margin-bottom: 16px;">
+                <p style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 4px;">Offer Type</p>
+                <p style="font-size: 14px; font-weight: 600; color: var(--text-primary);">{{ offer[5] or 'Not specified' }}</p>
+            </div>
+
+            {% if offer[6] %}
+            <div style="margin-bottom: 16px;">
+                <p style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 4px;">Salary Offered</p>
+                <p style="font-size: 20px; font-weight: 700; color: var(--success);">₹ {{ "{:,}".format(offer[6]|float|int) }}</p>
+            </div>
+            {% endif %}
+
+            {% if offer[14] and offer[15] %}
+            <div style="margin-bottom: 16px;">
+                <p style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 4px;">Salary Range (Job)</p>
+                <p style="font-size: 14px; color: var(--text-primary);">₹ {{ "{:,}".format(offer[14]|float|int) }} - ₹ {{ "{:,}".format(offer[15]|float|int) }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Job Description -->
+    <div style="padding: 20px; border-bottom: 1px solid var(--border);">
+        <h4 style="margin-bottom: 16px; font-size: 16px; font-weight: 600; color: var(--text-primary);">Job Description</h4>
+        <p style="color: var(--text-secondary); line-height: 1.8; white-space: pre-wrap;">{{ offer[11] or 'No description provided' }}</p>
+    </div>
+
+    <!-- Required Skills -->
+    <div style="padding: 20px; border-bottom: 1px solid var(--border);">
+        <h4 style="margin-bottom: 16px; font-size: 16px; font-weight: 600; color: var(--text-primary);">Required Skills</h4>
+        <p style="color: var(--text-secondary); line-height: 1.8; white-space: pre-wrap;">{{ offer[12] or 'Not specified' }}</p>
+    </div>
+
+    <!-- Offer Details -->
+    {% if offer[4] %}
+    <div style="padding: 20px; border-bottom: 1px solid var(--border);">
+        <h4 style="margin-bottom: 16px; font-size: 16px; font-weight: 600; color: var(--text-primary);">Offer Details</h4>
+        <p style="color: var(--text-secondary); line-height: 1.8; white-space: pre-wrap;">{{ offer[4] }}</p>
+    </div>
+    {% endif %}
+
+    <!-- Actions -->
+    {% if offer[7] == 'pending' %}
+    <div style="padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+        <form method="POST" action="{{ url_for('respond_offer', offer_id=offer[0], action='accept') }}" style="width: 100%;">
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 14px 18px; font-weight: 700;">
+                ✓ Accept Offer
+            </button>
+        </form>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <a href="{{ url_for('student_offers') }}" class="btn btn-secondary" style="text-align: center; text-decoration: none; padding: 14px 18px; font-weight: 700;">
+                ← Back
+            </a>
+            <form method="POST" action="{{ url_for('respond_offer', offer_id=offer[0], action='reject') }}" style="width: 100%;">
+                <button type="submit" class="btn btn-danger" style="width: 100%; padding: 14px 18px; font-weight: 700;">
+                    ✕ Reject
+                </button>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <div style="padding: 20px; text-align: center; background: #F5F5F5; border-top: 1px solid var(--border);">
+        <p style="color: var(--text-secondary); font-size: 14px;">
+            {% if offer[7] == 'accepted' %}
+            ✓ You accepted this offer on 
+            {% else %}
+            ✕ You rejected this offer on 
+            {% endif %}
+            <strong>
+                {% if offer[8] is string %}
+                    {{ offer[8] }}
+                {% elif offer[8] is not none %}
+                    {{ offer[8].strftime('%b %d, %Y') }}
+                {% else %}
+                    N/A
+                {% endif %}
+            </strong>
+        </p>
+    </div>
+    {% endif %}
+
+    <!-- Back Button -->
+    <div style="padding: 20px; display: flex; gap: 12px;">
+        <a href="{{ url_for('student_offers') }}" class="btn btn-secondary" style="text-decoration: none; padding: 12px 24px; display: flex; align-items: center; gap: 8px;">
+            ← Back to Offers
+        </a>
+    </div>
+</div>
+
+<style>
+.badge {
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.badge-warning {
+    background: #FFF3E0;
+    color: #E65100;
+}
+
+.badge-success {
+    background: #E8F5E9;
+    color: #2E7D32;
+}
+
+.badge-danger {
+    background: #FFEBEE;
+    color: #C62828;
+}
+
+.btn {
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #42A5F5 0%, #1976D2 100%);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #1976D2 0%, #1565C0 100%);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(66, 165, 245, 0.4);
+}
+
+.btn-secondary {
+    background: #4A4A4A;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #2E2E2E;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(46, 46, 46, 0.4);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #EF5350 0%, #D32F2F 100%);
+    color: white;
+}
+
+.btn-danger:hover {
+    background: linear-gradient(135deg, #D32F2F 0%, #C62828 100%);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(239, 83, 80, 0.4);
+}
+</style>
+{% endblock %}

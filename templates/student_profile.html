@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - CPMS{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+
+{% block sidebar %}
+<li><a href="{{ url_for('student_dashboard') }}">
+    <span class="nav-icon">📊</span>
+    <span class="nav-text">Dashboard</span>
+    <span class="nav-tooltip">Dashboard</span>
+</a></li>
+<li><a href="{{ url_for('student_profile') }}" class="active">
+    <span class="nav-icon">👤</span>
+    <span class="nav-text">My Profile</span>
+    <span class="nav-tooltip">My Profile</span>
+</a></li>
+<li><a href="{{ url_for('student_resume') }}">
+    <span class="nav-icon">📄</span>
+    <span class="nav-text">AI Resume</span>
+    <span class="nav-tooltip">AI Resume</span>
+</a></li>
+<li><a href="{{ url_for('student_jobs') }}">
+    <span class="nav-icon">💼</span>
+    <span class="nav-text">Recommended Jobs</span>
+    <span class="nav-tooltip">Recommended Jobs</span>
+</a></li>
+<li><a href="{{ url_for('student_applications') }}">
+    <span class="nav-icon">📝</span>
+    <span class="nav-text">My Applications</span>
+    <span class="nav-tooltip">My Applications</span>
+</a></li>
+<li><a href="{{ url_for('student_offers') }}">
+    <span class="nav-icon">🎁</span>
+    <span class="nav-text">Offers</span>
+    <span class="nav-tooltip">Offers</span>
+</a></li>
+{% endblock %}
+
+{% block content %}
+<!-- Header Section -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
+    <div>
+        <h1 style="font-size: 28px; font-weight: 700; margin-bottom: 8px;">Edit Profile</h1>
+        <p style="color: var(--text-secondary);">Complete your profile to get better job recommendations</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Profile Information</h3>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }}" style="margin: 16px;">{{ message }}</div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('student_profile') }}">
+        <div class="form-grid">
+            <!-- Basic Information -->
+            <div class="form-section">
+                <h4>Basic Information</h4>
+                <div class="form-group">
+                    <label for="full_name">Full Name *</label>
+                    <input type="text" id="full_name" name="full_name" class="form-control"
+                           value="{{ profile[2] if profile else '' }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" name="phone" class="form-control"
+                           value="{{ profile[3] if profile else '' }}">
+                </div>
+            </div>
+
+            <!-- Education -->
+            <div class="form-section">
+                <h4>Education</h4>
+                <div class="form-group">
+                    <label for="college_name">College Name *</label>
+                    <input type="text" id="college_name" name="college_name" class="form-control"
+                           value="{{ profile[4] if profile else '' }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="degree">Degree *</label>
+                    <input type="text" id="degree" name="degree" class="form-control"
+                           value="{{ profile[5] if profile else '' }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="branch">Branch/Specialization *</label>
+                    <input type="text" id="branch" name="branch" class="form-control"
+                           value="{{ profile[6] if profile else '' }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="graduation_year">Graduation Year</label>
+                    <input type="number" id="graduation_year" name="graduation_year" class="form-control"
+                           value="{{ profile[7] if profile else '' }}" min="2020" max="2030">
+                </div>
+                <div class="form-group">
+                    <label for="cgpa">CGPA</label>
+                    <input type="number" id="cgpa" name="cgpa" class="form-control" step="0.01" min="0" max="10"
+                           value="{{ profile[8] if profile else '' }}">
+                </div>
+            </div>
+
+            <!-- Skills & Experience -->
+            <div class="form-section">
+                <h4>Skills & Experience</h4>
+                <div class="form-group">
+                    <label for="technical_skills">Technical Skills *</label>
+                    <textarea id="technical_skills" name="technical_skills" class="form-control" rows="3" required>{{ profile[9] if profile else '' }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label for="non_technical_skills">Non-Technical Skills</label>
+                    <textarea id="non_technical_skills" name="non_technical_skills" class="form-control" rows="2">{{ profile[10] if profile else '' }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label for="projects">Projects *</label>
+                    <textarea id="projects" name="projects" class="form-control" rows="3" required>{{ profile[11] if profile else '' }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label for="certifications">Certifications</label>
+                    <textarea id="certifications" name="certifications" class="form-control" rows="2">{{ profile[12] if profile else '' }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label for="internships">Internships</label>
+                    <textarea id="internships" name="internships" class="form-control" rows="2">{{ profile[13] if profile else '' }}</textarea>
+                </div>
+            </div>
+
+            <!-- Career Preferences -->
+            <div class="form-section">
+                <h4>Career Preferences</h4>
+                <div class="form-group">
+                    <label for="career_interests">Career Interests *</label>
+                    <textarea id="career_interests" name="career_interests" class="form-control" rows="3" required>{{ profile[14] if profile else '' }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label for="preferred_location">Preferred Location</label>
+                    <input type="text" id="preferred_location" name="preferred_location" class="form-control"
+                           value="{{ profile[15] if profile else '' }}">
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 24px;">
+            <button type="submit" class="btn btn-primary" style="padding: 14px 24px; font-size: 16px; font-weight: 700;">
+                Save Profile
+            </button>
+        </div>
+    </form>
+</div>
+
+<style>
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 24px;
+    margin-top: 20px;
+}
+
+.form-section {
+    background: var(--background-secondary);
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.form-section h4 {
+    margin: 0 0 16px 0;
+    color: var(--text-primary);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.form-control {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 60px;
+}
+
+.alert {
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+</style>
+{% endblock %}

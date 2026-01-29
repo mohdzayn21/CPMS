@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}Create Job - CPMS{% endblock %}
+{% block page_title %}Create New Job Posting{% endblock %}
+
+{% block sidebar %}
+<li><a href="{{ url_for('company_dashboard') }}">
+    <span class="nav-icon">📊</span>
+    <span class="nav-text">Dashboard</span>
+    <span class="nav-tooltip">Dashboard</span>
+</a></li>
+<li><a href="{{ url_for('company_profile') }}">
+    <span class="nav-icon">🏢</span>
+    <span class="nav-text">Company Profile</span>
+    <span class="nav-tooltip">Company Profile</span>
+</a></li>
+<li><a href="{{ url_for('company_jobs') }}">
+    <span class="nav-icon">💼</span>
+    <span class="nav-text">My Jobs</span>
+    <span class="nav-tooltip">My Jobs</span>
+</a></li>
+<li><a href="{{ url_for('company_applications') }}">
+    <span class="nav-icon">📝</span>
+    <span class="nav-text">Applications</span>
+    <span class="nav-tooltip">Applications</span>
+</a></li>
+{% endblock %}
+
+{% block content %}
+<!-- Header Section -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
+    <div>
+        <h1 style="font-size: 28px; font-weight: 700; margin-bottom: 8px;">Create New Job Posting</h1>
+        <p style="color: var(--text-secondary);">Post attractive job listings to find the best candidates</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Job Posting Details</h3>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }}" style="margin: 16px;">{{ message }}</div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('create_job') }}">
+        <div class="form-grid">
+            <!-- Basic Job Information -->
+            <div class="form-section">
+                <h4>Basic Information</h4>
+                <div class="form-group">
+                    <label for="job_title">Job Title *</label>
+                    <input type="text" id="job_title" name="job_title" class="form-control"
+                           placeholder="e.g., Software Engineer, Data Analyst" required>
+                </div>
+                <div class="form-group">
+                    <label for="job_type">Job Type</label>
+                    <select id="job_type" name="job_type" class="form-control">
+                        <option value="full-time">Full Time</option>
+                        <option value="part-time">Part Time</option>
+                        <option value="internship">Internship</option>
+                        <option value="contract">Contract</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="location">Location</label>
+                    <input type="text" id="location" name="location" class="form-control"
+                           placeholder="e.g., Bangalore, Remote, Kochi">
+                </div>
+            </div>
+
+            <!-- Job Description -->
+            <div class="form-section">
+                <h4>Job Description</h4>
+                <div class="form-group">
+                    <label for="description">Job Description *</label>
+                    <textarea id="description" name="description" class="form-control" rows="6"
+                              placeholder="Describe the role, responsibilities, and what the candidate will be doing..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="required_skills">Required Skills *</label>
+                    <textarea id="required_skills" name="required_skills" class="form-control" rows="3"
+                              placeholder="e.g., Python, Java, SQL, Machine Learning, Communication" required></textarea>
+                </div>
+            </div>
+
+            <!-- Requirements & Compensation -->
+            <div class="form-section">
+                <h4>Requirements</h4>
+                <div class="form-group">
+                    <label for="qualification">Qualification</label>
+                    <input type="text" id="qualification" name="qualification" class="form-control"
+                           placeholder="e.g., Bachelor's in Computer Science, MCA">
+                </div>
+                <div class="form-group">
+                    <label for="experience_required">Experience Required</label>
+                    <input type="text" id="experience_required" name="experience_required" class="form-control"
+                           placeholder="e.g., 0-2 years, 3+ years, Fresher">
+                </div>
+            </div>
+
+            <!-- Salary Information -->
+            <div class="form-section">
+                <h4>Compensation</h4>
+                <div class="form-group">
+                    <label for="salary_min">Minimum Salary (₹)</label>
+                    <input type="number" id="salary_min" name="salary_min" class="form-control"
+                           placeholder="e.g., 300000" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="salary_max">Maximum Salary (₹)</label>
+                    <input type="number" id="salary_max" name="salary_max" class="form-control"
+                           placeholder="e.g., 800000" min="0">
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 24px;">
+            <button type="submit" class="btn btn-primary" style="padding: 14px 24px; font-size: 16px; font-weight: 700;">
+                📄 Post Job
+            </button>
+            <a href="{{ url_for('company_jobs') }}" class="btn btn-secondary" style="margin-left: 12px; padding: 14px 24px; font-weight: 700;">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+<style>
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 24px;
+    margin-top: 20px;
+}
+
+.form-section {
+    background: var(--background-secondary);
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.form-section h4 {
+    margin: 0 0 16px 0;
+    color: var(--text-primary);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.form-control {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 60px;
+}
+
+select.form-control {
+    height: 36px;
+}
+
+.alert {
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+.alert-danger { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+</style>
+{% endblock %}
