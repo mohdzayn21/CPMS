@@ -1,3 +1,8 @@
+-- BEGINNER NOTE:
+-- File: add_candidate_recommendations.sql
+-- Purpose: SQL schema/data script used by the placement system.
+-- How it works: Statements run in order; create/alter tables first, then insert/update data.
+
 -- Add missing candidate_recommendations table
 USE placement_system;
 

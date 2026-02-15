@@ -1,3 +1,11 @@
+"""
+BEGINNER NOTE:
+- File: app.py
+- Purpose: This file is part of the placement system and contains core logic for that module.
+- How it works: Read top-to-bottom. Imports -> configuration/setup -> helper functions/classes -> feature logic.
+- Tip: Start by understanding function names and route names, then trace inputs/outputs.
+"""
+
 from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify
 from flask_mysqldb import MySQL
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -29,6 +37,7 @@ resume_generator = ResumeGenerator()
 # AUTHENTICATION DECORATORS
 # ============================================
 
+# Beginner: Blocks access unless the user is logged in (session contains user_id).
 def login_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
@@ -38,6 +47,7 @@ def login_required(f):
         return f(*args, **kwargs)
     return decorated_function
 
+# Beginner: Reusable guard to allow only one role (student/company/admin) to access a route.
 def role_required(role):
     def decorator(f):
         @wraps(f)
@@ -52,6 +62,7 @@ def role_required(role):
         return decorated_function
     return decorator
 
+# Beginner: Prevents unapproved accounts from using protected pages.
 def approved_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
@@ -66,12 +77,14 @@ def approved_required(f):
 # ============================================
 
 @app.route('/')
+# Beginner: Entry route; sends logged-in users to dashboard, others to login page.
 def index():
     if 'user_id' in session:
         return redirect(url_for('dashboard'))
     return redirect(url_for('login'))
 
 @app.route('/register', methods=['GET', 'POST'])
+# Beginner: Handles account creation, hashes password, and creates role-specific profile rows.
 def register():
     if request.method == 'POST':
         email = request.form.get('email')
@@ -126,6 +139,7 @@ def register():
     return render_template('register.html')
 
 @app.route('/api/check-email', methods=['POST'])
+# Beginner: Small AJAX endpoint used by register form to check email availability.
 def check_email():
     """Check if email already exists - for real-time validation"""
     email = request.form.get('email', '').strip()
@@ -142,6 +156,7 @@ def check_email():
     return jsonify({'exists': exists, 'email': email})
 
 @app.route('/login', methods=['GET', 'POST'])
+# Beginner: Verifies credentials and stores user info in session for future requests.
 def login():
     if request.method == 'POST':
         # Support both `email` (used in the template) and `username` (legacy)
@@ -175,12 +190,14 @@ def login():
     return render_template('login.html')
 
 @app.route('/logout')
+# Beginner: Clears session so the user is logged out everywhere.
 def logout():
     session.clear()
     flash('Logged out successfully', 'success')
     return redirect(url_for('index'))
 
 @app.route('/forgot-password', methods=['GET', 'POST'])
+# Beginner: Creates a secure reset token and stores expiry time in DB.
 def forgot_password():
     if request.method == 'POST':
         email = request.form.get('email')
@@ -225,6 +242,7 @@ def forgot_password():
     return render_template('forgot_password.html')
 
 @app.route('/reset-password/<token>', methods=['GET', 'POST'])
+# Beginner: Validates reset token and writes the new hashed password.
 def reset_password(token):
     cursor = mysql.connection.cursor()
     
@@ -275,6 +293,7 @@ def reset_password(token):
 
 @app.route('/pending-approval')
 @login_required
+# Beginner: Simple page shown when account exists but admin approval is pending.
 def pending_approval():
     return render_template('pending_approval.html')
 
@@ -285,6 +304,7 @@ def pending_approval():
 @app.route('/dashboard')
 @login_required
 @approved_required
+# Beginner: Central router; redirects user to role-specific dashboard.
 def dashboard():
     role = session.get('role')
     
@@ -304,6 +324,7 @@ def dashboard():
 @login_required
 @approved_required
 @role_required('student')
+# Beginner: Student home page with profile completion, jobs, and recommendation summary.
 def student_dashboard():
     cursor = mysql.connection.cursor()
     user_id = session['user_id']
@@ -395,6 +416,7 @@ def student_dashboard():
 @login_required
 @approved_required
 @role_required('student')
+# Beginner: Reads/updates student profile fields used in matching and resume generation.
 def student_profile():
     cursor = mysql.connection.cursor()
     user_id = session['user_id']
@@ -469,6 +491,7 @@ def student_profile():
 @login_required
 @approved_required
 @role_required('student')
+# Beginner: Builds AI-generated resume preview text/html from student profile data.
 def student_resume():
     cursor = mysql.connection.cursor()
     user_id = session['user_id']
@@ -523,6 +546,7 @@ from flask import Flask, render_template, request, redirect, url_for, session, f
 @login_required
 @approved_required
 @role_required('student')
+# Beginner: Generates PDF in memory and streams it as a downloadable file.
 def download_resume_pdf():
     """Download resume as PDF"""
     cursor = mysql.connection.cursor()
@@ -574,6 +598,7 @@ def download_resume_pdf():
 @login_required
 @approved_required
 @role_required('student')
+# Beginner: Shows active jobs and recommendation scores for the logged-in student.
 def student_jobs():
     cursor = mysql.connection.cursor()
     user_id = session['user_id']
@@ -622,6 +647,7 @@ def student_jobs():
 @login_required
 @approved_required
 @role_required('student')
+# Beginner: Creates application record (if valid) linking student to selected job.
 def apply_job(job_id):
     cursor = mysql.connection.cursor()
     user_id = session['user_id']
@@ -671,6 +697,7 @@ def apply_job(job_id):
 @login_required
 @approved_required
 @role_required('student')
+# Beginner: Lists all jobs the student has applied for with statuses.
 def student_applications():
     cursor = mysql.connection.cursor()
     user_id = session['user_id']
@@ -698,6 +725,7 @@ def student_applications():
 @login_required
 @approved_required
 @role_required('student')
+# Beginner: Lists offers received by the student and current response status.
 def student_offers():
     cursor = mysql.connection.cursor()
     user_id = session['user_id']
@@ -725,6 +753,7 @@ def student_offers():
 @login_required
 @approved_required
 @role_required('student')
+# Beginner: Updates offer status to accepted/rejected based on student action.
 def respond_offer(offer_id, action):
     if action not in ['accept', 'reject']:
         flash('Invalid action', 'danger')
@@ -746,6 +775,7 @@ def respond_offer(offer_id, action):
 @app.route('/student/offer/<int:offer_id>')
 @login_required
 @role_required('student')
+# Beginner: Shows detailed view for one offer after ownership check.
 def view_offer(offer_id):
     cursor = mysql.connection.cursor()
     user_id = session['user_id']
@@ -780,6 +810,7 @@ def view_offer(offer_id):
     return render_template('offer_detail.html', offer=offer)
 
 # Helper function
+# Beginner: Recomputes top job matches for one student using TF-IDF similarity.
 def regenerate_recommendations_for_student(student_id):
     """Regenerate job recommendations when student updates profile"""
     cursor = mysql.connection.cursor()
@@ -851,6 +882,7 @@ def regenerate_recommendations_for_student(student_id):
 @login_required
 @approved_required
 @role_required('company')
+# Beginner: Company home page summarizing posted jobs, applications, and shortlist counts.
 def company_dashboard():
     cursor = mysql.connection.cursor()
     user_id = session['user_id']
@@ -915,6 +947,7 @@ def company_dashboard():
 @login_required
 @approved_required
 @role_required('company')
+# Beginner: Reads/updates company profile displayed to students/admin.
 def company_profile():
     cursor = mysql.connection.cursor()
     user_id = session['user_id']
@@ -948,6 +981,7 @@ def company_profile():
 @login_required
 @approved_required
 @role_required('company')
+# Beginner: Lists jobs posted by the logged-in company user.
 def company_jobs():
     cursor = mysql.connection.cursor()
     user_id = session['user_id']
@@ -973,6 +1007,7 @@ def company_jobs():
 @login_required
 @approved_required
 @role_required('company')
+# Beginner: Inserts a new job posting and can trigger candidate recommendation refresh.
 def create_job():
     if request.method == 'POST':
         cursor = mysql.connection.cursor()
@@ -1017,6 +1052,7 @@ def create_job():
 @login_required
 @approved_required
 @role_required('company')
+# Beginner: Updates an existing job and refreshes related recommendation data.
 def edit_job(job_id):
     cursor = mysql.connection.cursor()
     user_id = session['user_id']
@@ -1070,6 +1106,7 @@ def edit_job(job_id):
 @login_required
 @approved_required
 @role_required('company')
+# Beginner: Soft/hard deletes job record depending on route logic and constraints.
 def delete_job(job_id):
     cursor = mysql.connection.cursor()
     user_id = session['user_id']
@@ -1095,6 +1132,7 @@ def delete_job(job_id):
 @login_required
 @approved_required
 @role_required('company')
+# Beginner: Shows recommended candidates and applicant list for one job.
 def job_candidates(job_id):
     cursor = mysql.connection.cursor()
     user_id = session['user_id']
@@ -1133,6 +1171,7 @@ def job_candidates(job_id):
 @login_required
 @approved_required
 @role_required('company')
+# Beginner: Creates a direct offer for a student against a specific job.
 def create_offer(job_id, student_id):
     """Create a job offer for a student"""
     cursor = mysql.connection.cursor()
@@ -1242,6 +1281,7 @@ def create_offer(job_id, student_id):
 @login_required
 @approved_required
 @role_required('company')
+# Beginner: Lists incoming applications for all jobs owned by this company.
 def company_applications():
     cursor = mysql.connection.cursor()
     user_id = session['user_id']
@@ -1270,6 +1310,7 @@ def company_applications():
 @app.route('/job/<int:job_id>')
 @login_required
 @approved_required
+# Beginner: Public/shared job details page used by multiple roles.
 def job_details(job_id):
     cursor = mysql.connection.cursor()
     user_id = session.get('user_id')
@@ -1304,6 +1345,7 @@ def job_details(job_id):
 @login_required
 @approved_required
 @role_required('company')
+# Beginner: Company updates application status (shortlisted/rejected/selected).
 def update_application(app_id):
     status = request.form.get('status')
     
@@ -1326,6 +1368,7 @@ def update_application(app_id):
 @login_required
 @approved_required
 @role_required('company')
+# Beginner: Shows full application detail for company review.
 def view_application(application_id):
     cursor = mysql.connection.cursor()
     # Fetch application with job and student details
@@ -1351,6 +1394,7 @@ def view_application(application_id):
 @login_required
 @approved_required
 @role_required('company')
+# Beginner: Form endpoint to send offer details from company portal.
 def send_offer():
     cursor = mysql.connection.cursor()
     application_id = request.form.get('application_id')
@@ -1385,6 +1429,7 @@ def send_offer():
     return redirect(url_for('company_applications'))
 
 # Helper function
+# Beginner: Recomputes top candidate matches for a specific job.
 def regenerate_recommendations_for_job(job_id):
     """Generate candidate recommendations when job is created/updated"""
     cursor = mysql.connection.cursor()
@@ -1446,6 +1491,7 @@ def regenerate_recommendations_for_job(job_id):
 @app.route('/admin/dashboard')
 @login_required
 @role_required('admin')
+# Beginner: Admin home with platform totals and high-level activity metrics.
 def admin_dashboard():
     cursor = mysql.connection.cursor()
     
@@ -1510,6 +1556,7 @@ def admin_dashboard():
 @app.route('/admin/approvals')
 @login_required
 @role_required('admin')
+# Beginner: Shows users waiting for admin approval decision.
 def admin_approvals():
     cursor = mysql.connection.cursor()
     
@@ -1532,6 +1579,7 @@ def admin_approvals():
 @app.route('/admin/approve/<int:user_id>', methods=['POST'])
 @login_required
 @role_required('admin')
+# Beginner: Marks a pending user as approved so they can access role pages.
 def approve_user(user_id):
     cursor = mysql.connection.cursor()
     
@@ -1557,6 +1605,7 @@ def approve_user(user_id):
 @app.route('/admin/reject/<int:user_id>', methods=['POST'])
 @login_required
 @role_required('admin')
+# Beginner: Rejects/removes a pending user account.
 def reject_user(user_id):
     cursor = mysql.connection.cursor()
     
@@ -1571,6 +1620,7 @@ def reject_user(user_id):
 @app.route('/admin/users')
 @login_required
 @role_required('admin')
+# Beginner: Lists all users for auditing and account management.
 def admin_users():
     cursor = mysql.connection.cursor()
     
@@ -1592,6 +1642,7 @@ def admin_users():
 @app.route('/admin/students')
 @login_required
 @role_required('admin')
+# Beginner: Lists student profiles and related placement data for admin view.
 def admin_students():
     cursor = mysql.connection.cursor()
     
@@ -1618,6 +1669,7 @@ def admin_students():
 @app.route('/admin/companies')
 @login_required
 @role_required('admin')
+# Beginner: Lists company profiles and posting activity for admin review.
 def admin_companies():
     cursor = mysql.connection.cursor()
     
@@ -1646,6 +1698,7 @@ def admin_companies():
 @app.route('/admin/job/<int:job_id>/candidates')
 @login_required
 @role_required('admin')
+# Beginner: Admin view of candidate matches for any job.
 def admin_job_candidates(job_id):
     cursor = mysql.connection.cursor()
     
@@ -1681,6 +1734,7 @@ def admin_job_candidates(job_id):
 @app.route('/admin/jobs')
 @login_required
 @role_required('admin')
+# Beginner: Lists all jobs across companies for monitoring/control.
 def admin_jobs():
     cursor = mysql.connection.cursor()
     
@@ -1700,6 +1754,7 @@ def admin_jobs():
 @app.route('/admin/placements')
 @login_required
 @role_required('admin')
+# Beginner: Placement tracking page linking students, jobs, and offer outcomes.
 def admin_placements():
     cursor = mysql.connection.cursor()
     
@@ -1738,6 +1793,7 @@ def admin_placements():
 @app.route('/admin/reports')
 @login_required
 @role_required('admin')
+# Beginner: Builds summary data used by admin analytics/report charts.
 def admin_reports():
     cursor = mysql.connection.cursor()
     
@@ -1796,6 +1852,7 @@ def admin_reports():
 @app.route('/admin/assign', methods=['POST'])
 @login_required
 @role_required('admin')
+# Beginner: Manual admin assignment endpoint for placement management tasks.
 def admin_assign():
     """Manually assign student to company"""
     cursor = mysql.connection.cursor()
@@ -1841,6 +1898,7 @@ def admin_assign():
 @app.route('/admin/student/<int:profile_id>')
 @login_required
 @role_required('admin')
+# Beginner: Detailed admin profile page for one student.
 def admin_view_student(profile_id):
     cursor = mysql.connection.cursor()
     
@@ -1863,6 +1921,7 @@ def admin_view_student(profile_id):
 @app.route('/admin/company/<int:company_id>')
 @login_required
 @role_required('admin')
+# Beginner: Detailed admin profile page for one company.
 def admin_view_company(company_id):
     cursor = mysql.connection.cursor()
     

@@ -1,3 +1,11 @@
+"""
+BEGINNER NOTE:
+- File: nlp/resume_generator.py
+- Purpose: This file is part of the placement system and contains core logic for that module.
+- How it works: Read top-to-bottom. Imports -> configuration/setup -> helper functions/classes -> feature logic.
+- Tip: Start by understanding function names and route names, then trace inputs/outputs.
+"""
+
 import re
 from datetime import datetime
 from reportlab.lib.pagesizes import letter
@@ -7,9 +15,11 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
 from reportlab.lib import colors
 from io import BytesIO
 
+# Beginner: This class builds ATS-friendly resume content from student profile fields.
 class ResumeGenerator:
     """NLP-based ATS-friendly resume generator"""
     
+    # Beginner: Action verbs list used to strengthen project descriptions.
     def __init__(self):
         self.action_verbs = [
             'Developed', 'Implemented', 'Designed', 'Created', 'Built',
@@ -17,6 +27,7 @@ class ResumeGenerator:
             'Improved', 'Analyzed', 'Deployed', 'Configured', 'Automated'
         ]
     
+    # Beginner: Create a short summary paragraph from degree, skills, projects, and interests.
     def generate_professional_summary(self, profile):
         """Generate AI-powered professional summary"""
         summaries = []
@@ -56,6 +67,7 @@ class ResumeGenerator:
         
         return ' '.join(summaries)
     
+    # Beginner: Split raw project text into cleaner project lines for display.
     def enhance_project_descriptions(self, projects_text):
         """Enhance project descriptions with action verbs"""
         if not projects_text or projects_text.lower().strip() in ['none', 'n/a', '']:
@@ -86,6 +98,7 @@ class ResumeGenerator:
         
         return projects
     
+    # Beginner: Convert comma/semicolon separated skills into clean title-cased items.
     def format_skills(self, skills_text):
         """Format skills into ATS-friendly format"""
         if not skills_text:
@@ -103,6 +116,7 @@ class ResumeGenerator:
         
         return formatted_skills
     
+    # Beginner: Build plain-text resume sections in a standard recruiter-friendly order.
     def generate_resume_text(self, profile):
         """Generate complete ATS-friendly resume text"""
         resume_sections = []
@@ -181,6 +195,7 @@ class ResumeGenerator:
         
         return "\n".join(resume_sections)
     
+    # Beginner: Build HTML preview so users can see resume formatting in browser.
     def generate_resume_html(self, profile):
         """Generate HTML version of resume for preview"""
         name = profile.get('full_name', 'Student Name')
@@ -276,6 +291,7 @@ class ResumeGenerator:
         html += '</div>'
         return html
     
+    # Beginner: Build a downloadable PDF resume using ReportLab styles and sections.
     def generate_resume_pdf(self, profile):
         """Generate PDF version of resume"""
         # Create PDF in memory

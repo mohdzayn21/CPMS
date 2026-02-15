@@ -1,12 +1,22 @@
+"""
+BEGINNER NOTE:
+- File: ml/recommender.py
+- Purpose: This file is part of the placement system and contains core logic for that module.
+- How it works: Read top-to-bottom. Imports -> configuration/setup -> helper functions/classes -> feature logic.
+- Tip: Start by understanding function names and route names, then trace inputs/outputs.
+"""
+
 import re
 import json
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 import numpy as np
 
+# Beginner: This class converts profile/job text into vectors and scores similarity for recommendations.
 class JobRecommender:
     """ML-based job recommendation system using TF-IDF and Cosine Similarity"""
     
+    # Beginner: Configure TF-IDF settings (vocabulary size, stop words, and n-grams).
     def __init__(self):
         self.vectorizer = TfidfVectorizer(
             max_features=500,
@@ -15,6 +25,7 @@ class JobRecommender:
             min_df=1
         )
     
+    # Beginner: Normalize text so matching is cleaner (lowercase, remove noisy symbols, normalize spaces).
     def preprocess_text(self, text):
         """Clean and preprocess text data"""
         if not text:
@@ -31,6 +42,7 @@ class JobRecommender:
         
         return text
     
+    # Beginner: Build one combined text document from student profile fields for ML matching.
     def create_resume_text(self, profile):
         """Convert student profile to resume text"""
         resume_parts = []
@@ -74,6 +86,7 @@ class JobRecommender:
         resume_text = ' '.join(resume_parts)
         return self.preprocess_text(resume_text)
     
+    # Beginner: Build one combined text document from job details for ML matching.
     def create_job_text(self, job):
         """Convert job posting to searchable text"""
         job_parts = []
@@ -99,6 +112,7 @@ class JobRecommender:
         job_text = ' '.join(job_parts)
         return self.preprocess_text(job_text)
     
+    # Beginner: Turn texts into vectors and compute cosine similarity (0 to 100%).
     def calculate_similarity(self, resume_texts, job_texts):
         """Calculate cosine similarity between resumes and jobs"""
         if not resume_texts or not job_texts:
@@ -128,6 +142,7 @@ class JobRecommender:
             print(f"Error in similarity calculation: {e}")
             return np.array([])
     
+    # Beginner: Rank jobs for one student by similarity score and return top matches.
     def recommend_jobs_for_student(self, student_profile, all_jobs, top_n=10):
         """Recommend top N jobs for a student"""
         if not all_jobs:
@@ -164,6 +179,7 @@ class JobRecommender:
         # Return top N recommendations
         return recommendations[:top_n]
     
+    # Beginner: Rank students for one job by similarity score and return top matches.
     def recommend_candidates_for_job(self, job_posting, all_students, top_n=10):
         """Recommend top N candidates for a job"""
         if not all_students:
@@ -201,6 +217,7 @@ class JobRecommender:
         # Return top N recommendations
         return recommendations[:top_n]
     
+    # Beginner: Utility helper to convert text into a numeric vector payload for optional storage/debugging.
     def vectorize_text(self, text):
         """Convert text to vector representation (for storage)"""
         processed_text = self.preprocess_text(text)
